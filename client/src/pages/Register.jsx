@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -10,6 +13,13 @@ function Register() {
     confirmPassword: "",
   });
 
+  const [message, setMessage] = useState({
+    type: "",
+    text: "",
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -17,17 +27,66 @@ function Register() {
       ...currentData,
       [name]: value,
     }));
+
+    if (message.text) {
+      setMessage({
+        type: "",
+        text: "",
+      });
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match.");
+      setMessage({
+        type: "error",
+        text: "Passwords do not match.",
+      });
+
       return;
     }
 
-    console.log("Registration form submitted:", formData);
+    try {
+      setIsSubmitting(true);
+
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/register",
+        {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          password: formData.password,
+        }
+      );
+
+      setMessage({
+        type: "success",
+        text: response.data.message,
+      });
+
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text:
+          error.response?.data?.message ||
+          "Unable to create your account. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -73,6 +132,12 @@ function Register() {
             <h2>Create your HyreVibe account</h2>
             <p>Enter your information to begin organizing your job search.</p>
           </div>
+
+          {message.text && (
+            <div className={`form-message ${message.type}`}>
+              {message.text}
+            </div>
+          )}
 
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="form-row">
@@ -165,8 +230,12 @@ function Register() {
               </span>
             </label>
 
-            <button type="submit" className="auth-submit-button">
-              Create Account
+            <button
+              type="submit"
+              className="auth-submit-button"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
