@@ -1,25 +1,81 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function Login() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
+    rememberMe: false,
   });
 
+  const [message, setMessage] = useState({
+    type: "",
+    text: "",
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleChange = (event) => {
-    const { name, value } = event.target;
+    const { name, value, type, checked } = event.target;
 
     setFormData((currentData) => ({
       ...currentData,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
     }));
+
+    if (message.text) {
+      setMessage({
+        type: "",
+        text: "",
+      });
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    console.log("Login form submitted:", formData);
+    try {
+      setIsSubmitting(true);
+
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/login",
+        {
+          email: formData.email,
+          password: formData.password,
+        }
+      );
+
+      const storage = formData.rememberMe
+        ? localStorage
+        : sessionStorage;
+
+      storage.setItem("hyrevibeToken", response.data.token);
+      storage.setItem(
+        "hyrevibeUser",
+        JSON.stringify(response.data.user)
+      );
+
+      setMessage({
+        type: "success",
+        text: response.data.message,
+      });
+
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 800);
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text:
+          error.response?.data?.message ||
+          "Unable to log in. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -41,6 +97,7 @@ function Login() {
 
           <div className="auth-highlight-card">
             <strong>Stay focused.</strong>
+
             <span>
               Keep every opportunity, deadline, and application update in one
               place.
@@ -56,6 +113,12 @@ function Login() {
             <h2>Log in to HyreVibe</h2>
             <p>Enter your account information below.</p>
           </div>
+
+          {message.text && (
+            <div className={`form-message ${message.type}`}>
+              {message.text}
+            </div>
+          )}
 
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="form-group">
@@ -95,12 +158,22 @@ function Login() {
             </div>
 
             <label className="checkbox-row">
-              <input type="checkbox" name="rememberMe" />
+              <input
+                type="checkbox"
+                name="rememberMe"
+                checked={formData.rememberMe}
+                onChange={handleChange}
+              />
+
               <span>Keep me signed in</span>
             </label>
 
-            <button type="submit" className="auth-submit-button">
-              Log In
+            <button
+              type="submit"
+              className="auth-submit-button"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Logging In..." : "Log In"}
             </button>
           </form>
 
