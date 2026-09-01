@@ -138,6 +138,122 @@ const getCurrentUser = async (req, res) => {
   }
 };
 
+const cleanStringArray = (values) => {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+
+  return values
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+};
+
+const cleanExperience = (experience) => {
+  if (!Array.isArray(experience)) {
+    return [];
+  }
+
+  return experience.map((item) => ({
+    company: item.company?.trim() || "",
+    position: item.position?.trim() || "",
+    location: item.location?.trim() || "",
+    startDate: item.startDate || "",
+    endDate: item.currentRole ? "" : item.endDate || "",
+    currentRole: Boolean(item.currentRole),
+    description: item.description?.trim() || "",
+    bullets: cleanStringArray(item.bullets),
+  }));
+};
+
+const cleanEducation = (education) => {
+  if (!Array.isArray(education)) {
+    return [];
+  }
+
+  return education.map((item) => ({
+    school: item.school?.trim() || "",
+    program: item.program?.trim() || "",
+    credential: item.credential?.trim() || "",
+    location: item.location?.trim() || "",
+    startDate: item.startDate || "",
+    endDate: item.currentlyStudying ? "" : item.endDate || "",
+    currentlyStudying: Boolean(item.currentlyStudying),
+    expectedGraduation: item.expectedGraduation || "",
+    gpa: item.gpa?.trim() || "",
+    honours: item.honours?.trim() || "",
+    relevantCoursework: cleanStringArray(item.relevantCoursework),
+    description: item.description?.trim() || "",
+  }));
+};
+
+const cleanProjects = (projects) => {
+  if (!Array.isArray(projects)) {
+    return [];
+  }
+
+  return projects.map((item) => ({
+    name: item.name?.trim() || "",
+    role: item.role?.trim() || "",
+    description: item.description?.trim() || "",
+    bullets: cleanStringArray(item.bullets),
+    technologies: cleanStringArray(item.technologies),
+    projectUrl: item.projectUrl?.trim() || "",
+    githubUrl: item.githubUrl?.trim() || "",
+    startDate: item.startDate || "",
+    endDate: item.endDate || "",
+  }));
+};
+
+const cleanCertifications = (certifications) => {
+  if (!Array.isArray(certifications)) {
+    return [];
+  }
+
+  return certifications.map((item) => ({
+    name: item.name?.trim() || "",
+    issuingOrganization:
+      item.issuingOrganization?.trim() || "",
+    issueDate: item.issueDate || "",
+    expirationDate: item.expirationDate || "",
+    credentialId: item.credentialId?.trim() || "",
+    credentialUrl: item.credentialUrl?.trim() || "",
+  }));
+};
+
+const cleanLanguages = (languages) => {
+  if (!Array.isArray(languages)) {
+    return [];
+  }
+
+  const allowedProficiencies = [
+    "Basic",
+    "Conversational",
+    "Professional",
+    "Fluent",
+    "Native",
+  ];
+
+  return languages.map((item) => ({
+    name: item.name?.trim() || "",
+    proficiency: allowedProficiencies.includes(item.proficiency)
+      ? item.proficiency
+      : "Conversational",
+  }));
+};
+
+const cleanAwards = (awards) => {
+  if (!Array.isArray(awards)) {
+    return [];
+  }
+
+  return awards.map((item) => ({
+    name: item.name?.trim() || "",
+    issuer: item.issuer?.trim() || "",
+    date: item.date || "",
+    description: item.description?.trim() || "",
+  }));
+};
+
 const updateProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
@@ -163,6 +279,11 @@ const updateProfile = async (req, res) => {
       skills,
       experience,
       education,
+      projects,
+      certifications,
+      languages,
+      awards,
+      sectionVisibility,
     } = req.body;
 
     if (firstName !== undefined) {
@@ -173,29 +294,103 @@ const updateProfile = async (req, res) => {
       user.lastName = lastName.trim();
     }
 
+    const currentProfile = user.profile || {};
+
     user.profile = {
-      phone: phone ?? user.profile?.phone ?? "",
-      city: city ?? user.profile?.city ?? "",
-      province: province ?? user.profile?.province ?? "",
-      country: country ?? user.profile?.country ?? "",
-      linkedinUrl: linkedinUrl ?? user.profile?.linkedinUrl ?? "",
-      portfolioUrl: portfolioUrl ?? user.profile?.portfolioUrl ?? "",
-      githubUrl: githubUrl ?? user.profile?.githubUrl ?? "",
+      phone: phone ?? currentProfile.phone ?? "",
+      city: city ?? currentProfile.city ?? "",
+      province: province ?? currentProfile.province ?? "",
+      country: country ?? currentProfile.country ?? "",
+      linkedinUrl:
+        linkedinUrl ?? currentProfile.linkedinUrl ?? "",
+      portfolioUrl:
+        portfolioUrl ?? currentProfile.portfolioUrl ?? "",
+      githubUrl: githubUrl ?? currentProfile.githubUrl ?? "",
       professionalTitle:
-        professionalTitle ?? user.profile?.professionalTitle ?? "",
+        professionalTitle ??
+        currentProfile.professionalTitle ??
+        "",
       professionalSummary:
-        professionalSummary ?? user.profile?.professionalSummary ?? "",
-      skills: Array.isArray(skills)
-        ? skills
-            .map((skill) => String(skill).trim())
-            .filter(Boolean)
-        : user.profile?.skills ?? [],
-      experience: Array.isArray(experience)
-        ? experience
-        : user.profile?.experience ?? [],
-      education: Array.isArray(education)
-        ? education
-        : user.profile?.education ?? [],
+        professionalSummary ??
+        currentProfile.professionalSummary ??
+        "",
+
+      skills:
+        skills !== undefined
+          ? cleanStringArray(skills)
+          : currentProfile.skills || [],
+
+      experience:
+        experience !== undefined
+          ? cleanExperience(experience)
+          : currentProfile.experience || [],
+
+      education:
+        education !== undefined
+          ? cleanEducation(education)
+          : currentProfile.education || [],
+
+      projects:
+        projects !== undefined
+          ? cleanProjects(projects)
+          : currentProfile.projects || [],
+
+      certifications:
+        certifications !== undefined
+          ? cleanCertifications(certifications)
+          : currentProfile.certifications || [],
+
+      languages:
+        languages !== undefined
+          ? cleanLanguages(languages)
+          : currentProfile.languages || [],
+
+      awards:
+        awards !== undefined
+          ? cleanAwards(awards)
+          : currentProfile.awards || [],
+
+      sectionVisibility: {
+        summary:
+          sectionVisibility?.summary ??
+          currentProfile.sectionVisibility?.summary ??
+          true,
+
+        skills:
+          sectionVisibility?.skills ??
+          currentProfile.sectionVisibility?.skills ??
+          true,
+
+        experience:
+          sectionVisibility?.experience ??
+          currentProfile.sectionVisibility?.experience ??
+          true,
+
+        education:
+          sectionVisibility?.education ??
+          currentProfile.sectionVisibility?.education ??
+          true,
+
+        projects:
+          sectionVisibility?.projects ??
+          currentProfile.sectionVisibility?.projects ??
+          true,
+
+        certifications:
+          sectionVisibility?.certifications ??
+          currentProfile.sectionVisibility?.certifications ??
+          true,
+
+        languages:
+          sectionVisibility?.languages ??
+          currentProfile.sectionVisibility?.languages ??
+          true,
+
+        awards:
+          sectionVisibility?.awards ??
+          currentProfile.sectionVisibility?.awards ??
+          true,
+      },
     };
 
     const updatedUser = await user.save();

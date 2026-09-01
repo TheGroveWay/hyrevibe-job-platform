@@ -1832,3 +1832,306 @@ a {
     margin: 0.65in;
   }
 }
+
+/* Cover Letters */
+
+.cover-letters-page {
+  min-height: 100vh;
+  padding: 45px 5% 80px;
+  background-color: #f4f7fb;
+}
+
+.cover-letters-header {
+  width: min(1250px, 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin: 0 auto 28px;
+}
+
+.cover-letters-header h1 {
+  margin-bottom: 10px;
+  color: #1e3a5f;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.cover-letters-header > div > p:last-child {
+  max-width: 700px;
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+.cover-letter-message {
+  width: min(1250px, 100%);
+  margin: 0 auto 24px;
+}
+
+.cover-letter-layout {
+  width: min(1250px, 100%);
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  margin: 0 auto;
+}
+
+.cover-letter-sidebar {
+  height: fit-content;
+  padding: 22px;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+.cover-letter-sidebar-heading {
+  margin-bottom: 20px;
+}
+
+.cover-letter-sidebar-heading h2 {
+  color: #1e3a5f;
+  font-size: 1.25rem;
+}
+
+.cover-letter-list {
+  display: grid;
+  gap: 12px;
+}
+
+.cover-letter-list-item {
+  overflow: hidden;
+  border: 1px solid #dce3ec;
+  border-radius: 10px;
+  background-color: #f8fafc;
+}
+
+.cover-letter-list-item.active {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+.cover-letter-select-button {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  padding: 15px;
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cover-letter-select-button strong {
+  color: #1e3a5f;
+}
+
+.cover-letter-select-button span {
+  color: #4b5563;
+  font-size: 0.86rem;
+}
+
+.cover-letter-select-button small {
+  color: #94a3b8;
+}
+
+.cover-letter-delete-button {
+  width: 100%;
+  padding: 9px;
+  border: none;
+  border-top: 1px solid #dce3ec;
+  background-color: transparent;
+  color: #b91c1c;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cover-letter-delete-button:hover {
+  background-color: #fee2e2;
+}
+
+.cover-letter-empty-list {
+  padding: 25px 10px;
+  color: #6b7280;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.cover-letter-workspace {
+  display: grid;
+  gap: 24px;
+}
+
+.cover-letter-generator-card,
+.cover-letter-editor-card,
+.cover-letter-preview-empty {
+  padding: 30px;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+.cover-letter-generator-card {
+  display: grid;
+  gap: 22px;
+}
+
+.cover-letter-section-heading h2,
+.cover-letter-editor-toolbar h2,
+.cover-letter-preview-empty h2 {
+  color: #1e3a5f;
+}
+
+.cover-letter-generate-button {
+  width: fit-content;
+  min-width: 220px;
+  padding: 0 24px;
+}
+
+.cover-letter-editor-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 24px;
+}
+
+.cover-letter-editor-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cover-letter-save-button {
+  width: auto;
+  padding: 0 22px;
+}
+
+.cover-letter-content-editor {
+  width: 100%;
+  min-height: 800px;
+  padding: 45px 50px;
+  border: 1px solid #dce3ec;
+  outline: none;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  line-height: 1.8;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.cover-letter-content-editor:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.cover-letter-print-content {
+  display: none;
+  white-space: pre-wrap;
+}
+
+.cover-letter-preview-empty {
+  min-height: 350px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.cover-letter-preview-empty p {
+  max-width: 500px;
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+@media (max-width: 950px) {
+  .cover-letter-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cover-letter-sidebar {
+    order: 2;
+  }
+
+  .cover-letter-workspace {
+    order: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .cover-letters-page {
+    padding: 35px 5% 70px;
+  }
+
+  .cover-letters-header,
+  .cover-letter-editor-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cover-letters-header button,
+  .cover-letter-editor-actions,
+  .cover-letter-editor-actions button {
+    width: 100%;
+  }
+
+  .cover-letter-editor-actions {
+    flex-direction: column;
+  }
+
+  .cover-letter-generator-card,
+  .cover-letter-editor-card {
+    padding: 22px 18px;
+  }
+
+  .cover-letter-content-editor {
+    min-height: 650px;
+    padding: 28px 20px;
+  }
+
+  .cover-letter-generate-button {
+    width: 100%;
+  }
+}
+
+/* Print Cover Letter */
+
+@media print {
+  .no-print,
+  .cover-letter-content-editor,
+  .cover-letter-sidebar {
+    display: none !important;
+  }
+
+  .cover-letters-page,
+  .cover-letter-layout,
+  .cover-letter-workspace,
+  .cover-letter-editor-card,
+  .cover-letter-print-document {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background-color: #ffffff;
+    box-shadow: none;
+  }
+
+  .cover-letter-print-content {
+    display: block;
+    color: #000000;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12pt;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  @page {
+    size: letter;
+    margin: 0.8in;
+  }
+}

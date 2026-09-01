@@ -7,6 +7,7 @@ import NotFound from "./pages/NotFound";
 import Applications from "./pages/Applications";
 import Profile from "./pages/Profile";
 import ResumePreview from "./pages/ResumePreview";
+import CoverLetters from "./pages/CoverLetters";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Route path="/applications" element={<Applications />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/resume" element={<ResumePreview />} />
+        <Route path="/cover-letters" element={<CoverLetters />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />
