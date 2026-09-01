@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import Applications from "./pages/Applications";
 import Profile from "./pages/Profile";
+import ResumePreview from "./pages/ResumePreview";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/applications" element={<Applications />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/resume" element={<ResumePreview />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

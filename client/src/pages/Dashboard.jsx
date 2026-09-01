@@ -71,6 +71,7 @@ function Dashboard() {
 
             <Link to="/applications">Applications</Link>
             <Link to="/profile">Resume Profile</Link>
+            <Link to="/resume">Resume Preview</Link>
             <a href="#cover-letters">Cover Letters</a>
             <a href="#settings">Settings</a>
           </nav>
