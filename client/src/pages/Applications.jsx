@@ -1,13 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ApplicationForm from "../components/ApplicationForm";
-import { getApplications } from "../services/applicationService";
+import {
+  deleteApplication,
+  getApplications,
+} from "../services/applicationService";
 
 function Applications() {
   const [showForm, setShowForm] = useState(false);
+  const [applicationToEdit, setApplicationToEdit] = useState(null);
   const [applications, setApplications] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState({
+    type: "",
+    text: "",
+  });
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   const loadApplications = async () => {
     try {
@@ -16,12 +26,17 @@ function Applications() {
       const result = await getApplications();
 
       setApplications(result.applications);
-      setMessage("");
+      setMessage({
+        type: "",
+        text: "",
+      });
     } catch (error) {
-      setMessage(
-        error.response?.data?.message ||
-          "Unable to load applications."
-      );
+      setMessage({
+        type: "error",
+        text:
+          error.response?.data?.message ||
+          "Unable to load applications.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -38,6 +53,97 @@ function Applications() {
     ]);
 
     setShowForm(false);
+
+    setMessage({
+      type: "success",
+      text: "Application added successfully.",
+    });
+  };
+
+  const handleApplicationUpdated = (updatedApplication) => {
+    setApplications((currentApplications) =>
+      currentApplications.map((application) =>
+        application._id === updatedApplication._id
+          ? updatedApplication
+          : application
+      )
+    );
+
+    setApplicationToEdit(null);
+    setShowForm(false);
+
+    setMessage({
+      type: "success",
+      text: "Application updated successfully.",
+    });
+  };
+
+  const handleEdit = (application) => {
+    setApplicationToEdit(application);
+    setShowForm(true);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  const handleDelete = async (application) => {
+    const confirmed = window.confirm(
+      `Delete your ${application.position} application at ${application.company}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const result = await deleteApplication(application._id);
+
+      setApplications((currentApplications) =>
+        currentApplications.filter(
+          (currentApplication) =>
+            currentApplication._id !== application._id
+        )
+      );
+
+      setMessage({
+        type: "success",
+        text: result.message,
+      });
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text:
+          error.response?.data?.message ||
+          "Unable to delete the application.",
+      });
+    }
+  };
+
+  const filteredApplications = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    return applications.filter((application) => {
+      const matchesSearch =
+        !normalizedSearch ||
+        application.company.toLowerCase().includes(normalizedSearch) ||
+        application.position.toLowerCase().includes(normalizedSearch) ||
+        application.location
+          ?.toLowerCase()
+          .includes(normalizedSearch);
+
+      const matchesStatus =
+        statusFilter === "All" ||
+        application.status === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [applications, searchTerm, statusFilter]);
+
+  const closeForm = () => {
+    setShowForm(false);
+    setApplicationToEdit(null);
   };
 
   return (
@@ -50,15 +156,16 @@ function Applications() {
 
           <p className="dashboard-label">Applications</p>
           <h1>Manage your opportunities</h1>
-          <p>
-            Add and organize every role you are interested in.
-          </p>
+          <p>Add, update, and organize every role you are pursuing.</p>
         </div>
 
         <button
           type="button"
           className="primary-button borderless-button"
-          onClick={() => setShowForm(true)}
+          onClick={() => {
+            setApplicationToEdit(null);
+            setShowForm(true);
+          }}
         >
           Add Application
         </button>
@@ -66,15 +173,56 @@ function Applications() {
 
       {showForm && (
         <ApplicationForm
+          applicationToEdit={applicationToEdit}
           onApplicationCreated={handleApplicationCreated}
-          onCancel={() => setShowForm(false)}
+          onApplicationUpdated={handleApplicationUpdated}
+          onCancel={closeForm}
         />
       )}
 
-      {message && (
-        <div className="form-message error applications-message">
-          {message}
+      {message.text && (
+        <div
+          className={`form-message ${message.type} applications-message`}
+        >
+          {message.text}
         </div>
+      )}
+
+      {!isLoading && applications.length > 0 && (
+        <section className="application-toolbar">
+          <div className="form-group">
+            <label htmlFor="application-search">
+              Search applications
+            </label>
+
+            <input
+              type="search"
+              id="application-search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Search company, position, or location"
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="status-filter">Filter by status</label>
+
+            <select
+              id="status-filter"
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(event.target.value)
+              }
+            >
+              <option value="All">All statuses</option>
+              <option value="Interested">Interested</option>
+              <option value="Applied">Applied</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </section>
       )}
 
       {isLoading ? (
@@ -94,9 +242,14 @@ function Applications() {
             Add Application
           </button>
         </section>
+      ) : filteredApplications.length === 0 ? (
+        <section className="applications-empty-state">
+          <h2>No matching applications</h2>
+          <p>Try changing your search term or status filter.</p>
+        </section>
       ) : (
         <section className="applications-list">
-          {applications.map((application) => (
+          {filteredApplications.map((application) => (
             <article
               key={application._id}
               className="application-list-card"
@@ -107,6 +260,7 @@ function Applications() {
                 </p>
 
                 <h2>{application.position}</h2>
+
                 <p className="application-company">
                   {application.company}
                 </p>
@@ -116,27 +270,53 @@ function Applications() {
                     {application.location}
                   </p>
                 )}
+
+                {application.notes && (
+                  <p className="application-notes">
+                    {application.notes}
+                  </p>
+                )}
               </div>
 
-              <div className="application-card-meta">
-                {application.dateApplied && (
-                  <span>
-                    Applied{" "}
-                    {new Date(
-                      application.dateApplied
-                    ).toLocaleDateString()}
-                  </span>
-                )}
+              <div className="application-card-side">
+                <div className="application-card-meta">
+                  {application.dateApplied && (
+                    <span>
+                      Applied{" "}
+                      {new Date(
+                        application.dateApplied
+                      ).toLocaleDateString()}
+                    </span>
+                  )}
 
-                {application.jobUrl && (
-                  <a
-                    href={application.jobUrl}
-                    target="_blank"
-                    rel="noreferrer"
+                  {application.jobUrl && (
+                    <a
+                      href={application.jobUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View posting
+                    </a>
+                  )}
+                </div>
+
+                <div className="application-card-actions">
+                  <button
+                    type="button"
+                    className="edit-application-button"
+                    onClick={() => handleEdit(application)}
                   >
-                    View posting
-                  </a>
-                )}
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    className="delete-application-button"
+                    onClick={() => handleDelete(application)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             </article>
           ))}

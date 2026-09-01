@@ -1300,3 +1300,86 @@ a {
     justify-items: start;
   }
 }
+
+.application-toolbar {
+  width: min(1100px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 18px;
+  margin: 0 auto 22px;
+  padding: 22px;
+  border: 1px solid #e3e8ef;
+  border-radius: 14px;
+  background-color: #ffffff;
+}
+
+.application-card-side {
+  min-width: 180px;
+  display: grid;
+  justify-items: end;
+  gap: 20px;
+}
+
+.application-card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-application-button,
+.delete-application-button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-application-button {
+  border: 1px solid #93c5fd;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.edit-application-button:hover {
+  background-color: #dbeafe;
+}
+
+.delete-application-button {
+  border: 1px solid #fca5a5;
+  background-color: #fff1f2;
+  color: #b91c1c;
+}
+
+.delete-application-button:hover {
+  background-color: #fee2e2;
+}
+
+.application-notes {
+  max-width: 650px;
+  margin-top: 14px;
+  color: #6b7280;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .application-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .application-card-side {
+    width: 100%;
+    justify-items: start;
+  }
+
+  .application-card-actions {
+    width: 100%;
+  }
+
+  .edit-application-button,
+  .delete-application-button {
+    flex: 1;
+  }
+}

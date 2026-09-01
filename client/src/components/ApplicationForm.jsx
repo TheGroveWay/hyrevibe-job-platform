@@ -1,5 +1,8 @@
-import { useState } from "react";
-import { createApplication } from "../services/applicationService";
+import { useEffect, useState } from "react";
+import {
+  createApplication,
+  updateApplication,
+} from "../services/applicationService";
 
 const initialFormData = {
   company: "",
@@ -11,7 +14,12 @@ const initialFormData = {
   notes: "",
 };
 
-function ApplicationForm({ onApplicationCreated, onCancel }) {
+function ApplicationForm({
+  applicationToEdit,
+  onApplicationCreated,
+  onApplicationUpdated,
+  onCancel,
+}) {
   const [formData, setFormData] = useState(initialFormData);
 
   const [message, setMessage] = useState({
@@ -20,6 +28,29 @@ function ApplicationForm({ onApplicationCreated, onCancel }) {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (applicationToEdit) {
+      setFormData({
+        company: applicationToEdit.company || "",
+        position: applicationToEdit.position || "",
+        location: applicationToEdit.location || "",
+        jobUrl: applicationToEdit.jobUrl || "",
+        status: applicationToEdit.status || "Interested",
+        dateApplied: applicationToEdit.dateApplied
+          ? applicationToEdit.dateApplied.slice(0, 10)
+          : "",
+        notes: applicationToEdit.notes || "",
+      });
+    } else {
+      setFormData(initialFormData);
+    }
+
+    setMessage({
+      type: "",
+      text: "",
+    });
+  }, [applicationToEdit]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -43,41 +74,69 @@ function ApplicationForm({ onApplicationCreated, onCancel }) {
     try {
       setIsSubmitting(true);
 
-      const result = await createApplication({
+      const payload = {
         ...formData,
         dateApplied: formData.dateApplied || null,
-      });
+      };
 
-      setMessage({
-        type: "success",
-        text: result.message,
-      });
+      if (applicationToEdit) {
+        const result = await updateApplication(
+          applicationToEdit._id,
+          payload
+        );
 
-      setFormData(initialFormData);
+        setMessage({
+          type: "success",
+          text: result.message,
+        });
 
-      if (onApplicationCreated) {
-        onApplicationCreated(result.application);
+        if (onApplicationUpdated) {
+          onApplicationUpdated(result.application);
+        }
+      } else {
+        const result = await createApplication(payload);
+
+        setMessage({
+          type: "success",
+          text: result.message,
+        });
+
+        setFormData(initialFormData);
+
+        if (onApplicationCreated) {
+          onApplicationCreated(result.application);
+        }
       }
     } catch (error) {
       setMessage({
         type: "error",
         text:
           error.response?.data?.message ||
-          "Unable to add the application. Please try again.",
+          "Unable to save the application. Please try again.",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const isEditing = Boolean(applicationToEdit);
+
   return (
     <section className="application-form-card">
       <div className="application-form-heading">
         <div>
-          <p className="dashboard-label">New opportunity</p>
-          <h2>Add an application</h2>
+          <p className="dashboard-label">
+            {isEditing ? "Update opportunity" : "New opportunity"}
+          </p>
+
+          <h2>
+            {isEditing ? "Edit application" : "Add an application"}
+          </h2>
+
           <p>
-            Record the job details so you can monitor your progress.
+            {isEditing
+              ? "Update the details or application status below."
+              : "Record the job details so you can monitor your progress."}
           </p>
         </div>
 
@@ -207,22 +266,24 @@ function ApplicationForm({ onApplicationCreated, onCancel }) {
         </div>
 
         <div className="application-form-actions">
-          {onCancel && (
-            <button
-              type="button"
-              className="secondary-action-button"
-              onClick={onCancel}
-            >
-              Cancel
-            </button>
-          )}
+          <button
+            type="button"
+            className="secondary-action-button"
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
 
           <button
             type="submit"
             className="auth-submit-button application-submit-button"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Adding Application..." : "Add Application"}
+            {isSubmitting
+              ? "Saving..."
+              : isEditing
+                ? "Save Changes"
+                : "Add Application"}
           </button>
         </div>
       </form>

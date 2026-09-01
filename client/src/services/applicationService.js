@@ -27,3 +27,22 @@ export const getApplications = async () => {
 
   return response.data;
 };
+
+export const updateApplication = async (applicationId, applicationData) => {
+  const response = await axios.put(
+    `${API_URL}/${applicationId}`,
+    applicationData,
+    getAuthConfig()
+  );
+
+  return response.data;
+};
+
+export const deleteApplication = async (applicationId) => {
+  const response = await axios.delete(
+    `${API_URL}/${applicationId}`,
+    getAuthConfig()
+  );
+
+  return response.data;
+};
