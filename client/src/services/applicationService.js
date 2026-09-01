@@ -1,0 +1,29 @@
+import axios from "axios";
+
+const API_URL = "http://localhost:5000/api/applications";
+
+const getToken = () =>
+  localStorage.getItem("hyrevibeToken") ||
+  sessionStorage.getItem("hyrevibeToken");
+
+const getAuthConfig = () => ({
+  headers: {
+    Authorization: `Bearer ${getToken()}`,
+  },
+});
+
+export const createApplication = async (applicationData) => {
+  const response = await axios.post(
+    API_URL,
+    applicationData,
+    getAuthConfig()
+  );
+
+  return response.data;
+};
+
+export const getApplications = async () => {
+  const response = await axios.get(API_URL, getAuthConfig());
+
+  return response.data;
+};
