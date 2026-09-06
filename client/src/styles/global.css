@@ -2261,3 +2261,33 @@ a {
     justify-self: end;
   }
 }
+
+/* Resume Section Visibility */
+
+.visibility-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(180px, 1fr)
+  );
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.visibility-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #dce3ec;
+  border-radius: 9px;
+  background-color: #f8fafc;
+  color: #334155;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.visibility-toggle input {
+  width: 17px;
+  height: 17px;
+}

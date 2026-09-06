@@ -27,7 +27,7 @@ const emptyEducation = {
   expectedGraduation: "",
   gpa: "",
   honours: "",
-  relevantCoursework: [],
+  relevantCourseworkText: "",
   description: "",
 };
 
@@ -41,6 +41,38 @@ const emptyProject = {
   githubUrl: "",
   startDate: "",
   endDate: "",
+};
+
+const emptyCertification = {
+  name: "",
+  issuingOrganization: "",
+  issueDate: "",
+  expirationDate: "",
+  credentialId: "",
+  credentialUrl: "",
+};
+
+const emptyLanguage = {
+  name: "",
+  proficiency: "Conversational",
+};
+
+const emptyAward = {
+  name: "",
+  issuer: "",
+  date: "",
+  description: "",
+};
+
+const defaultVisibility = {
+  summary: true,
+  skills: true,
+  experience: true,
+  education: true,
+  projects: true,
+  certifications: true,
+  languages: true,
+  awards: true,
 };
 
 const initialFormData = {
@@ -59,6 +91,10 @@ const initialFormData = {
   experience: [],
   education: [],
   projects: [],
+  certifications: [],
+  languages: [],
+  awards: [],
+  sectionVisibility: defaultVisibility,
 };
 
 function Profile() {
@@ -91,6 +127,7 @@ function Profile() {
           professionalTitle: profile.professionalTitle || "",
           professionalSummary:
             profile.professionalSummary || "",
+
           skillsText: Array.isArray(profile.skills)
             ? profile.skills.join(", ")
             : "",
@@ -105,7 +142,14 @@ function Profile() {
             : [],
 
           education: Array.isArray(profile.education)
-            ? profile.education
+            ? profile.education.map((item) => ({
+                ...item,
+                relevantCourseworkText: Array.isArray(
+                  item.relevantCoursework
+                )
+                  ? item.relevantCoursework.join(", ")
+                  : "",
+              }))
             : [],
 
           projects: Array.isArray(profile.projects)
@@ -121,6 +165,25 @@ function Profile() {
                   : "",
               }))
             : [],
+
+          certifications: Array.isArray(
+            profile.certifications
+          )
+            ? profile.certifications
+            : [],
+
+          languages: Array.isArray(profile.languages)
+            ? profile.languages
+            : [],
+
+          awards: Array.isArray(profile.awards)
+            ? profile.awards
+            : [],
+
+          sectionVisibility: {
+            ...defaultVisibility,
+            ...(profile.sectionVisibility || {}),
+          },
         });
       } catch (error) {
         setMessage({
@@ -157,20 +220,32 @@ function Profile() {
     clearMessage();
   };
 
+  const handleVisibilityChange = (event) => {
+    const { name, checked } = event.target;
+
+    setFormData((currentData) => ({
+      ...currentData,
+      sectionVisibility: {
+        ...currentData.sectionVisibility,
+        [name]: checked,
+      },
+    }));
+  };
+
   const handleExperienceChange = (index, event) => {
     const { name, value, type, checked } = event.target;
 
     setFormData((currentData) => ({
       ...currentData,
       experience: currentData.experience.map(
-        (experienceItem, itemIndex) =>
+        (item, itemIndex) =>
           itemIndex === index
             ? {
-                ...experienceItem,
+                ...item,
                 [name]:
                   type === "checkbox" ? checked : value,
               }
-            : experienceItem
+            : item
       ),
     }));
 
@@ -182,10 +257,7 @@ function Profile() {
       ...currentData,
       experience: [
         ...currentData.experience,
-        {
-          ...emptyExperience,
-          bullets: [],
-        },
+        { ...emptyExperience, bullets: [] },
       ],
     }));
   };
@@ -203,16 +275,13 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       experience: currentData.experience.map(
-        (experienceItem, index) =>
+        (item, index) =>
           index === experienceIndex
             ? {
-                ...experienceItem,
-                bullets: [
-                  ...(experienceItem.bullets || []),
-                  "",
-                ],
+                ...item,
+                bullets: [...(item.bullets || []), ""],
               }
-            : experienceItem
+            : item
       ),
     }));
   };
@@ -225,22 +294,20 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       experience: currentData.experience.map(
-        (experienceItem, index) =>
+        (item, index) =>
           index === experienceIndex
             ? {
-                ...experienceItem,
-                bullets: experienceItem.bullets.map(
+                ...item,
+                bullets: item.bullets.map(
                   (bullet, currentBulletIndex) =>
                     currentBulletIndex === bulletIndex
                       ? value
                       : bullet
                 ),
               }
-            : experienceItem
+            : item
       ),
     }));
-
-    clearMessage();
   };
 
   const removeExperienceBullet = (
@@ -250,16 +317,16 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       experience: currentData.experience.map(
-        (experienceItem, index) =>
+        (item, index) =>
           index === experienceIndex
             ? {
-                ...experienceItem,
-                bullets: experienceItem.bullets.filter(
+                ...item,
+                bullets: item.bullets.filter(
                   (_, currentBulletIndex) =>
                     currentBulletIndex !== bulletIndex
                 ),
               }
-            : experienceItem
+            : item
       ),
     }));
   };
@@ -270,14 +337,14 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       education: currentData.education.map(
-        (educationItem, itemIndex) =>
+        (item, itemIndex) =>
           itemIndex === index
             ? {
-                ...educationItem,
+                ...item,
                 [name]:
                   type === "checkbox" ? checked : value,
               }
-            : educationItem
+            : item
       ),
     }));
 
@@ -289,10 +356,7 @@ function Profile() {
       ...currentData,
       education: [
         ...currentData.education,
-        {
-          ...emptyEducation,
-          relevantCoursework: [],
-        },
+        { ...emptyEducation },
       ],
     }));
   };
@@ -312,13 +376,13 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       projects: currentData.projects.map(
-        (projectItem, itemIndex) =>
+        (item, itemIndex) =>
           itemIndex === index
             ? {
-                ...projectItem,
+                ...item,
                 [name]: value,
               }
-            : projectItem
+            : item
       ),
     }));
 
@@ -330,10 +394,7 @@ function Profile() {
       ...currentData,
       projects: [
         ...currentData.projects,
-        {
-          ...emptyProject,
-          bullets: [],
-        },
+        { ...emptyProject, bullets: [] },
       ],
     }));
   };
@@ -351,16 +412,13 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       projects: currentData.projects.map(
-        (projectItem, index) =>
+        (item, index) =>
           index === projectIndex
             ? {
-                ...projectItem,
-                bullets: [
-                  ...(projectItem.bullets || []),
-                  "",
-                ],
+                ...item,
+                bullets: [...(item.bullets || []), ""],
               }
-            : projectItem
+            : item
       ),
     }));
   };
@@ -373,22 +431,20 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       projects: currentData.projects.map(
-        (projectItem, index) =>
+        (item, index) =>
           index === projectIndex
             ? {
-                ...projectItem,
-                bullets: projectItem.bullets.map(
+                ...item,
+                bullets: item.bullets.map(
                   (bullet, currentBulletIndex) =>
                     currentBulletIndex === bulletIndex
                       ? value
                       : bullet
                 ),
               }
-            : projectItem
+            : item
       ),
     }));
-
-    clearMessage();
   };
 
   const removeProjectBullet = (
@@ -398,16 +454,121 @@ function Profile() {
     setFormData((currentData) => ({
       ...currentData,
       projects: currentData.projects.map(
-        (projectItem, index) =>
+        (item, index) =>
           index === projectIndex
             ? {
-                ...projectItem,
-                bullets: projectItem.bullets.filter(
+                ...item,
+                bullets: item.bullets.filter(
                   (_, currentBulletIndex) =>
                     currentBulletIndex !== bulletIndex
                 ),
               }
-            : projectItem
+            : item
+      ),
+    }));
+  };
+
+  const handleCertificationChange = (index, event) => {
+    const { name, value } = event.target;
+
+    setFormData((currentData) => ({
+      ...currentData,
+      certifications: currentData.certifications.map(
+        (item, itemIndex) =>
+          itemIndex === index
+            ? {
+                ...item,
+                [name]: value,
+              }
+            : item
+      ),
+    }));
+  };
+
+  const addCertification = () => {
+    setFormData((currentData) => ({
+      ...currentData,
+      certifications: [
+        ...currentData.certifications,
+        { ...emptyCertification },
+      ],
+    }));
+  };
+
+  const removeCertification = (index) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      certifications: currentData.certifications.filter(
+        (_, itemIndex) => itemIndex !== index
+      ),
+    }));
+  };
+
+  const handleLanguageChange = (index, event) => {
+    const { name, value } = event.target;
+
+    setFormData((currentData) => ({
+      ...currentData,
+      languages: currentData.languages.map(
+        (item, itemIndex) =>
+          itemIndex === index
+            ? {
+                ...item,
+                [name]: value,
+              }
+            : item
+      ),
+    }));
+  };
+
+  const addLanguage = () => {
+    setFormData((currentData) => ({
+      ...currentData,
+      languages: [
+        ...currentData.languages,
+        { ...emptyLanguage },
+      ],
+    }));
+  };
+
+  const removeLanguage = (index) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      languages: currentData.languages.filter(
+        (_, itemIndex) => itemIndex !== index
+      ),
+    }));
+  };
+
+  const handleAwardChange = (index, event) => {
+    const { name, value } = event.target;
+
+    setFormData((currentData) => ({
+      ...currentData,
+      awards: currentData.awards.map(
+        (item, itemIndex) =>
+          itemIndex === index
+            ? {
+                ...item,
+                [name]: value,
+              }
+            : item
+      ),
+    }));
+  };
+
+  const addAward = () => {
+    setFormData((currentData) => ({
+      ...currentData,
+      awards: [...currentData.awards, { ...emptyAward }],
+    }));
+  };
+
+  const removeAward = (index) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      awards: currentData.awards.filter(
+        (_, itemIndex) => itemIndex !== index
       ),
     }));
   };
@@ -426,20 +587,30 @@ function Profile() {
       const experience = formData.experience.map(
         (item) => ({
           ...item,
+          endDate: item.currentRole ? "" : item.endDate,
           bullets: (item.bullets || [])
             .map((bullet) => bullet.trim())
             .filter(Boolean),
         })
       );
 
+      const education = formData.education.map((item) => ({
+        ...item,
+        endDate: item.currentlyStudying
+          ? ""
+          : item.endDate,
+        relevantCoursework: item.relevantCourseworkText
+          .split(",")
+          .map((course) => course.trim())
+          .filter(Boolean),
+      }));
+
       const projects = formData.projects.map((item) => ({
         ...item,
-
         technologies: item.technologiesText
           .split(",")
           .map((technology) => technology.trim())
           .filter(Boolean),
-
         bullets: (item.bullets || [])
           .map((bullet) => bullet.trim())
           .filter(Boolean),
@@ -461,8 +632,13 @@ function Profile() {
           formData.professionalSummary,
         skills,
         experience,
-        education: formData.education,
+        education,
         projects,
+        certifications: formData.certifications,
+        languages: formData.languages,
+        awards: formData.awards,
+        sectionVisibility:
+          formData.sectionVisibility,
       });
 
       const existingStorage =
@@ -521,7 +697,7 @@ function Profile() {
           <h1>Build your professional profile</h1>
 
           <p>
-            This information powers your resume and
+            This information powers your resumes and
             tailored cover letters.
           </p>
         </div>
@@ -535,32 +711,22 @@ function Profile() {
         </div>
       )}
 
-      <form
-        className="profile-form"
-        onSubmit={handleSubmit}
-      >
-        {/* Contact Information */}
-
+      <form className="profile-form" onSubmit={handleSubmit}>
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
                 Personal details
               </p>
-
               <h2>Contact information</h2>
             </div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="profile-first-name">
-                First name
-              </label>
-
+              <label>First name</label>
               <input
                 type="text"
-                id="profile-first-name"
                 name="firstName"
                 value={formData.firstName}
                 onChange={handleChange}
@@ -569,13 +735,9 @@ function Profile() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="profile-last-name">
-                Last name
-              </label>
-
+              <label>Last name</label>
               <input
                 type="text"
-                id="profile-last-name"
                 name="lastName"
                 value={formData.lastName}
                 onChange={handleChange}
@@ -586,70 +748,48 @@ function Profile() {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="profile-phone">
-                Phone number
-              </label>
-
+              <label>Phone number</label>
               <input
                 type="tel"
-                id="profile-phone"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="416-555-0101"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="profile-city">
-                City
-              </label>
-
+              <label>City</label>
               <input
                 type="text"
-                id="profile-city"
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                placeholder="Toronto"
               />
             </div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="profile-province">
-                Province or state
-              </label>
-
+              <label>Province or state</label>
               <input
                 type="text"
-                id="profile-province"
                 name="province"
                 value={formData.province}
                 onChange={handleChange}
-                placeholder="Ontario"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="profile-country">
-                Country
-              </label>
-
+              <label>Country</label>
               <input
                 type="text"
-                id="profile-country"
                 name="country"
                 value={formData.country}
                 onChange={handleChange}
-                placeholder="Canada"
               />
             </div>
           </div>
         </section>
-
-        {/* Professional Summary */}
 
         <section className="profile-section-card">
           <div className="profile-section-heading">
@@ -657,64 +797,42 @@ function Profile() {
               <p className="dashboard-label">
                 Professional overview
               </p>
-
               <h2>Career summary</h2>
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="professional-title">
-              Professional title
-            </label>
-
+            <label>Professional title</label>
             <input
               type="text"
-              id="professional-title"
               name="professionalTitle"
               value={formData.professionalTitle}
               onChange={handleChange}
-              placeholder="Junior Software Developer"
-              maxLength="120"
+              placeholder="Software Developer"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="professional-summary">
-              Professional summary
-            </label>
-
+            <label>Professional summary</label>
             <textarea
-              id="professional-summary"
               name="professionalSummary"
               value={formData.professionalSummary}
               onChange={handleChange}
-              placeholder="Write a brief summary of your experience, strengths, and career direction."
               rows="6"
-              maxLength="2500"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="skills">
-              Skills
-            </label>
-
+            <label>Skills</label>
             <input
               type="text"
-              id="skills"
               name="skillsText"
               value={formData.skillsText}
               onChange={handleChange}
-              placeholder="JavaScript, React, Node.js, MongoDB"
+              placeholder="React, JavaScript, Node.js, MongoDB"
             />
-
-            <small className="field-help-text">
-              Separate each skill with a comma.
-            </small>
           </div>
         </section>
-
-        {/* Professional Links */}
 
         <section className="profile-section-card">
           <div className="profile-section-heading">
@@ -722,58 +840,40 @@ function Profile() {
               <p className="dashboard-label">
                 Online presence
               </p>
-
               <h2>Professional links</h2>
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="linkedin-url">
-              LinkedIn URL
-            </label>
-
+            <label>LinkedIn URL</label>
             <input
               type="url"
-              id="linkedin-url"
               name="linkedinUrl"
               value={formData.linkedinUrl}
               onChange={handleChange}
-              placeholder="https://linkedin.com/in/yourname"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="github-url">
-              GitHub URL
-            </label>
-
+            <label>GitHub URL</label>
             <input
               type="url"
-              id="github-url"
               name="githubUrl"
               value={formData.githubUrl}
               onChange={handleChange}
-              placeholder="https://github.com/yourusername"
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="portfolio-url">
-              Portfolio URL
-            </label>
-
+            <label>Portfolio URL</label>
             <input
               type="url"
-              id="portfolio-url"
               name="portfolioUrl"
               value={formData.portfolioUrl}
               onChange={handleChange}
-              placeholder="https://yourportfolio.com"
             />
           </div>
         </section>
-
-        {/* Work Experience */}
 
         <section className="profile-section-card">
           <div className="profile-section-heading">
@@ -781,7 +881,6 @@ function Profile() {
               <p className="dashboard-label">
                 Employment
               </p>
-
               <h2>Work experience</h2>
             </div>
 
@@ -794,260 +893,188 @@ function Profile() {
             </button>
           </div>
 
-          {formData.experience.length === 0 ? (
-            <div className="profile-empty-section">
-              <p>No work experience added yet.</p>
-            </div>
-          ) : (
-            <div className="profile-entry-list">
-              {formData.experience.map(
-                (experienceItem, index) => (
-                  <article
-                    key={
-                      experienceItem._id ||
-                      `experience-${index}`
-                    }
-                    className="profile-entry-card"
+          <div className="profile-entry-list">
+            {formData.experience.map((item, index) => (
+              <article
+                key={item._id || `experience-${index}`}
+                className="profile-entry-card"
+              >
+                <div className="profile-entry-heading">
+                  <h3>Experience {index + 1}</h3>
+
+                  <button
+                    type="button"
+                    className="remove-entry-button"
+                    onClick={() => removeExperience(index)}
                   >
-                    <div className="profile-entry-heading">
-                      <h3>
-                        Experience {index + 1}
-                      </h3>
+                    Remove
+                  </button>
+                </div>
 
-                      <button
-                        type="button"
-                        className="remove-entry-button"
-                        onClick={() =>
-                          removeExperience(index)
-                        }
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Company</label>
+                    <input
+                      type="text"
+                      name="company"
+                      value={item.company}
+                      onChange={(event) =>
+                        handleExperienceChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Position</label>
+                    <input
+                      type="text"
+                      name="position"
+                      value={item.position}
+                      onChange={(event) =>
+                        handleExperienceChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Location</label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={item.location}
+                    onChange={(event) =>
+                      handleExperienceChange(index, event)
+                    }
+                  />
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Start date</label>
+                    <input
+                      type="month"
+                      name="startDate"
+                      value={item.startDate}
+                      onChange={(event) =>
+                        handleExperienceChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>End date</label>
+                    <input
+                      type="month"
+                      name="endDate"
+                      value={item.endDate}
+                      disabled={item.currentRole}
+                      onChange={(event) =>
+                        handleExperienceChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+
+                <label className="checkbox-row">
+                  <input
+                    type="checkbox"
+                    name="currentRole"
+                    checked={item.currentRole}
+                    onChange={(event) =>
+                      handleExperienceChange(index, event)
+                    }
+                  />
+                  <span>I currently work here</span>
+                </label>
+
+                <div className="form-group">
+                  <label>General description</label>
+                  <textarea
+                    name="description"
+                    value={item.description}
+                    onChange={(event) =>
+                      handleExperienceChange(index, event)
+                    }
+                    rows="4"
+                  />
+                </div>
+
+                <div className="resume-bullet-editor">
+                  <div className="resume-bullet-heading">
+                    <div>
+                      <h4>Achievement bullet points</h4>
+                      <p>
+                        Add measurable achievements,
+                        responsibilities, and results.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="small-secondary-button"
+                      onClick={() =>
+                        addExperienceBullet(index)
+                      }
+                    >
+                      Add Bullet
+                    </button>
+                  </div>
+
+                  {(item.bullets || []).map(
+                    (bullet, bulletIndex) => (
+                      <div
+                        key={bulletIndex}
+                        className="resume-bullet-row"
                       >
-                        Remove
-                      </button>
-                    </div>
+                        <span className="bullet-symbol">
+                          •
+                        </span>
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Company</label>
-
-                        <input
-                          type="text"
-                          name="company"
-                          value={
-                            experienceItem.company
-                          }
+                        <textarea
+                          value={bullet}
+                          rows="2"
                           onChange={(event) =>
-                            handleExperienceChange(
+                            handleExperienceBulletChange(
                               index,
-                              event
-                            )
-                          }
-                          required
-                        />
-                      </div>
-
-                      <div className="form-group">
-                        <label>Position</label>
-
-                        <input
-                          type="text"
-                          name="position"
-                          value={
-                            experienceItem.position
-                          }
-                          onChange={(event) =>
-                            handleExperienceChange(
-                              index,
-                              event
-                            )
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-group">
-                      <label>Location</label>
-
-                      <input
-                        type="text"
-                        name="location"
-                        value={
-                          experienceItem.location
-                        }
-                        onChange={(event) =>
-                          handleExperienceChange(
-                            index,
-                            event
-                          )
-                        }
-                      />
-                    </div>
-
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Start date</label>
-
-                        <input
-                          type="month"
-                          name="startDate"
-                          value={
-                            experienceItem.startDate
-                          }
-                          onChange={(event) =>
-                            handleExperienceChange(
-                              index,
-                              event
+                              bulletIndex,
+                              event.target.value
                             )
                           }
                         />
-                      </div>
-
-                      <div className="form-group">
-                        <label>End date</label>
-
-                        <input
-                          type="month"
-                          name="endDate"
-                          value={
-                            experienceItem.endDate
-                          }
-                          onChange={(event) =>
-                            handleExperienceChange(
-                              index,
-                              event
-                            )
-                          }
-                          disabled={
-                            experienceItem.currentRole
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <label className="checkbox-row">
-                      <input
-                        type="checkbox"
-                        name="currentRole"
-                        checked={
-                          experienceItem.currentRole
-                        }
-                        onChange={(event) =>
-                          handleExperienceChange(
-                            index,
-                            event
-                          )
-                        }
-                      />
-
-                      <span>
-                        I currently work here
-                      </span>
-                    </label>
-
-                    <div className="form-group">
-                      <label>
-                        General description
-                      </label>
-
-                      <textarea
-                        name="description"
-                        value={
-                          experienceItem.description
-                        }
-                        onChange={(event) =>
-                          handleExperienceChange(
-                            index,
-                            event
-                          )
-                        }
-                        rows="4"
-                        placeholder="Add a short overview of the role. Specific accomplishments should be entered as bullet points below."
-                      />
-                    </div>
-
-                    <div className="resume-bullet-editor">
-                      <div className="resume-bullet-heading">
-                        <div>
-                          <h4>
-                            Achievement bullet points
-                          </h4>
-
-                          <p>
-                            Focus on what you
-                            accomplished, how you did it,
-                            and the result.
-                          </p>
-                        </div>
 
                         <button
                           type="button"
-                          className="small-secondary-button"
+                          className="remove-bullet-button"
                           onClick={() =>
-                            addExperienceBullet(index)
+                            removeExperienceBullet(
+                              index,
+                              bulletIndex
+                            )
                           }
                         >
-                          Add Bullet
+                          ×
                         </button>
                       </div>
-
-                      {(experienceItem.bullets || [])
-                        .length === 0 ? (
-                        <p className="bullet-empty-message">
-                          No achievement bullets added
-                          yet.
-                        </p>
-                      ) : (
-                        <div className="resume-bullet-list">
-                          {experienceItem.bullets.map(
-                            (bullet, bulletIndex) => (
-                              <div
-                                key={`experience-${index}-bullet-${bulletIndex}`}
-                                className="resume-bullet-row"
-                              >
-                                <span className="bullet-symbol">
-                                  •
-                                </span>
-
-                                <textarea
-                                  value={bullet}
-                                  onChange={(event) =>
-                                    handleExperienceBulletChange(
-                                      index,
-                                      bulletIndex,
-                                      event.target.value
-                                    )
-                                  }
-                                  rows="2"
-                                  placeholder="Example: Reduced processing time by 20% by automating recurring reports."
-                                />
-
-                                <button
-                                  type="button"
-                                  className="remove-bullet-button"
-                                  onClick={() =>
-                                    removeExperienceBullet(
-                                      index,
-                                      bulletIndex
-                                    )
-                                  }
-                                  aria-label="Remove achievement bullet"
-                                >
-                                  ×
-                                </button>
-                              </div>
-                            )
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                )
-              )}
-            </div>
-          )}
+                    )
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
-
-        {/* Projects */}
 
         <section className="profile-section-card">
           <div className="profile-section-heading">
@@ -1055,7 +1082,6 @@ function Profile() {
               <p className="dashboard-label">
                 Portfolio work
               </p>
-
               <h2>Projects</h2>
             </div>
 
@@ -1068,288 +1094,168 @@ function Profile() {
             </button>
           </div>
 
-          {formData.projects.length === 0 ? (
-            <div className="profile-empty-section">
-              <p>No projects added yet.</p>
-            </div>
-          ) : (
-            <div className="profile-entry-list">
-              {formData.projects.map(
-                (projectItem, index) => (
-                  <article
-                    key={
-                      projectItem._id ||
-                      `project-${index}`
-                    }
-                    className="profile-entry-card"
+          <div className="profile-entry-list">
+            {formData.projects.map((item, index) => (
+              <article
+                key={item._id || `project-${index}`}
+                className="profile-entry-card"
+              >
+                <div className="profile-entry-heading">
+                  <h3>Project {index + 1}</h3>
+
+                  <button
+                    type="button"
+                    className="remove-entry-button"
+                    onClick={() => removeProject(index)}
                   >
-                    <div className="profile-entry-heading">
-                      <h3>
-                        Project {index + 1}
-                      </h3>
+                    Remove
+                  </button>
+                </div>
 
-                      <button
-                        type="button"
-                        className="remove-entry-button"
-                        onClick={() =>
-                          removeProject(index)
-                        }
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Project name</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={item.name}
+                      onChange={(event) =>
+                        handleProjectChange(index, event)
+                      }
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Your role</label>
+                    <input
+                      type="text"
+                      name="role"
+                      value={item.role}
+                      onChange={(event) =>
+                        handleProjectChange(index, event)
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Project overview</label>
+                  <textarea
+                    name="description"
+                    value={item.description}
+                    onChange={(event) =>
+                      handleProjectChange(index, event)
+                    }
+                    rows="4"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Technologies</label>
+                  <input
+                    type="text"
+                    name="technologiesText"
+                    value={item.technologiesText}
+                    onChange={(event) =>
+                      handleProjectChange(index, event)
+                    }
+                    placeholder="React, Node.js, MongoDB"
+                  />
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Project URL</label>
+                    <input
+                      type="url"
+                      name="projectUrl"
+                      value={item.projectUrl}
+                      onChange={(event) =>
+                        handleProjectChange(index, event)
+                      }
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>GitHub URL</label>
+                    <input
+                      type="url"
+                      name="githubUrl"
+                      value={item.githubUrl}
+                      onChange={(event) =>
+                        handleProjectChange(index, event)
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="resume-bullet-editor">
+                  <div className="resume-bullet-heading">
+                    <div>
+                      <h4>Project bullet points</h4>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="small-secondary-button"
+                      onClick={() =>
+                        addProjectBullet(index)
+                      }
+                    >
+                      Add Bullet
+                    </button>
+                  </div>
+
+                  {(item.bullets || []).map(
+                    (bullet, bulletIndex) => (
+                      <div
+                        key={bulletIndex}
+                        className="resume-bullet-row"
                       >
-                        Remove
-                      </button>
-                    </div>
+                        <span className="bullet-symbol">
+                          •
+                        </span>
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Project name</label>
-
-                        <input
-                          type="text"
-                          name="name"
-                          value={projectItem.name}
+                        <textarea
+                          value={bullet}
+                          rows="2"
                           onChange={(event) =>
-                            handleProjectChange(
+                            handleProjectBulletChange(
                               index,
-                              event
-                            )
-                          }
-                          placeholder="HyreVibe"
-                          required
-                        />
-                      </div>
-
-                      <div className="form-group">
-                        <label>Your role</label>
-
-                        <input
-                          type="text"
-                          name="role"
-                          value={projectItem.role}
-                          onChange={(event) =>
-                            handleProjectChange(
-                              index,
-                              event
-                            )
-                          }
-                          placeholder="Full-Stack Developer"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-group">
-                      <label>
-                        Project overview
-                      </label>
-
-                      <textarea
-                        name="description"
-                        value={
-                          projectItem.description
-                        }
-                        onChange={(event) =>
-                          handleProjectChange(
-                            index,
-                            event
-                          )
-                        }
-                        rows="4"
-                        placeholder="Briefly explain what the project does and the problem it solves."
-                      />
-                    </div>
-
-                    <div className="form-group">
-                      <label>Technologies</label>
-
-                      <input
-                        type="text"
-                        name="technologiesText"
-                        value={
-                          projectItem.technologiesText
-                        }
-                        onChange={(event) =>
-                          handleProjectChange(
-                            index,
-                            event
-                          )
-                        }
-                        placeholder="React, Node.js, Express, MongoDB"
-                      />
-
-                      <small className="field-help-text">
-                        Separate technologies with
-                        commas.
-                      </small>
-                    </div>
-
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Project URL</label>
-
-                        <input
-                          type="url"
-                          name="projectUrl"
-                          value={
-                            projectItem.projectUrl
-                          }
-                          onChange={(event) =>
-                            handleProjectChange(
-                              index,
-                              event
-                            )
-                          }
-                          placeholder="https://hyrevibe.example.com"
-                        />
-                      </div>
-
-                      <div className="form-group">
-                        <label>GitHub URL</label>
-
-                        <input
-                          type="url"
-                          name="githubUrl"
-                          value={
-                            projectItem.githubUrl
-                          }
-                          onChange={(event) =>
-                            handleProjectChange(
-                              index,
-                              event
-                            )
-                          }
-                          placeholder="https://github.com/username/project"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Start date</label>
-
-                        <input
-                          type="month"
-                          name="startDate"
-                          value={
-                            projectItem.startDate
-                          }
-                          onChange={(event) =>
-                            handleProjectChange(
-                              index,
-                              event
+                              bulletIndex,
+                              event.target.value
                             )
                           }
                         />
-                      </div>
-
-                      <div className="form-group">
-                        <label>End date</label>
-
-                        <input
-                          type="month"
-                          name="endDate"
-                          value={
-                            projectItem.endDate
-                          }
-                          onChange={(event) =>
-                            handleProjectChange(
-                              index,
-                              event
-                            )
-                          }
-                        />
-                      </div>
-                    </div>
-
-                    <div className="resume-bullet-editor">
-                      <div className="resume-bullet-heading">
-                        <div>
-                          <h4>
-                            Project bullet points
-                          </h4>
-
-                          <p>
-                            Describe the features you
-                            built, technical decisions,
-                            and results.
-                          </p>
-                        </div>
 
                         <button
                           type="button"
-                          className="small-secondary-button"
+                          className="remove-bullet-button"
                           onClick={() =>
-                            addProjectBullet(index)
+                            removeProjectBullet(
+                              index,
+                              bulletIndex
+                            )
                           }
                         >
-                          Add Bullet
+                          ×
                         </button>
                       </div>
-
-                      {(projectItem.bullets || [])
-                        .length === 0 ? (
-                        <p className="bullet-empty-message">
-                          No project bullets added yet.
-                        </p>
-                      ) : (
-                        <div className="resume-bullet-list">
-                          {projectItem.bullets.map(
-                            (bullet, bulletIndex) => (
-                              <div
-                                key={`project-${index}-bullet-${bulletIndex}`}
-                                className="resume-bullet-row"
-                              >
-                                <span className="bullet-symbol">
-                                  •
-                                </span>
-
-                                <textarea
-                                  value={bullet}
-                                  onChange={(event) =>
-                                    handleProjectBulletChange(
-                                      index,
-                                      bulletIndex,
-                                      event.target.value
-                                    )
-                                  }
-                                  rows="2"
-                                  placeholder="Example: Built secure JWT authentication and protected React routes."
-                                />
-
-                                <button
-                                  type="button"
-                                  className="remove-bullet-button"
-                                  onClick={() =>
-                                    removeProjectBullet(
-                                      index,
-                                      bulletIndex
-                                    )
-                                  }
-                                  aria-label="Remove project bullet"
-                                >
-                                  ×
-                                </button>
-                              </div>
-                            )
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                )
-              )}
-            </div>
-          )}
+                    )
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
-
-        {/* Education */}
 
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
-                Education
+                Academic background
               </p>
-
-              <h2>Academic background</h2>
+              <h2>Education</h2>
             </div>
 
             <button
@@ -1361,168 +1267,584 @@ function Profile() {
             </button>
           </div>
 
-          {formData.education.length === 0 ? (
-            <div className="profile-empty-section">
-              <p>No education added yet.</p>
-            </div>
-          ) : (
-            <div className="profile-entry-list">
-              {formData.education.map(
-                (educationItem, index) => (
-                  <article
-                    key={
-                      educationItem._id ||
-                      `education-${index}`
+          <div className="profile-entry-list">
+            {formData.education.map((item, index) => (
+              <article
+                key={item._id || `education-${index}`}
+                className="profile-entry-card"
+              >
+                <div className="profile-entry-heading">
+                  <h3>Education {index + 1}</h3>
+
+                  <button
+                    type="button"
+                    className="remove-entry-button"
+                    onClick={() =>
+                      removeEducation(index)
                     }
-                    className="profile-entry-card"
                   >
-                    <div className="profile-entry-heading">
-                      <h3>
-                        Education {index + 1}
-                      </h3>
+                    Remove
+                  </button>
+                </div>
 
-                      <button
-                        type="button"
-                        className="remove-entry-button"
-                        onClick={() =>
-                          removeEducation(index)
-                        }
-                      >
-                        Remove
-                      </button>
-                    </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>School</label>
+                    <input
+                      type="text"
+                      name="school"
+                      value={item.school}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>School</label>
+                  <div className="form-group">
+                    <label>Program</label>
+                    <input
+                      type="text"
+                      name="program"
+                      value={item.program}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+                </div>
 
-                        <input
-                          type="text"
-                          name="school"
-                          value={
-                            educationItem.school
-                          }
-                          onChange={(event) =>
-                            handleEducationChange(
-                              index,
-                              event
-                            )
-                          }
-                          required
-                        />
-                      </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Credential</label>
+                    <input
+                      type="text"
+                      name="credential"
+                      value={item.credential}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                      placeholder="Advanced Diploma"
+                    />
+                  </div>
 
-                      <div className="form-group">
-                        <label>
-                          Program or credential
-                        </label>
+                  <div className="form-group">
+                    <label>Location</label>
+                    <input
+                      type="text"
+                      name="location"
+                      value={item.location}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+                </div>
 
-                        <input
-                          type="text"
-                          name="program"
-                          value={
-                            educationItem.program
-                          }
-                          onChange={(event) =>
-                            handleEducationChange(
-                              index,
-                              event
-                            )
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
+                <label className="checkbox-row">
+                  <input
+                    type="checkbox"
+                    name="currentlyStudying"
+                    checked={item.currentlyStudying}
+                    onChange={(event) =>
+                      handleEducationChange(index, event)
+                    }
+                  />
+                  <span>I currently study here</span>
+                </label>
 
-                    <div className="form-group">
-                      <label>Location</label>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Start date</label>
+                    <input
+                      type="month"
+                      name="startDate"
+                      value={item.startDate}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
 
-                      <input
-                        type="text"
-                        name="location"
-                        value={
-                          educationItem.location
-                        }
-                        onChange={(event) =>
-                          handleEducationChange(
-                            index,
-                            event
-                          )
-                        }
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label>End date</label>
+                    <input
+                      type="month"
+                      name="endDate"
+                      value={item.endDate}
+                      disabled={item.currentlyStudying}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+                </div>
 
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Start date</label>
+                {item.currentlyStudying && (
+                  <div className="form-group">
+                    <label>
+                      Expected graduation
+                    </label>
+                    <input
+                      type="month"
+                      name="expectedGraduation"
+                      value={item.expectedGraduation}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                    />
+                  </div>
+                )}
 
-                        <input
-                          type="month"
-                          name="startDate"
-                          value={
-                            educationItem.startDate
-                          }
-                          onChange={(event) =>
-                            handleEducationChange(
-                              index,
-                              event
-                            )
-                          }
-                        />
-                      </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>GPA</label>
+                    <input
+                      type="text"
+                      name="gpa"
+                      value={item.gpa}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                      placeholder="4.0"
+                    />
+                  </div>
 
-                      <div className="form-group">
-                        <label>End date</label>
+                  <div className="form-group">
+                    <label>Honours</label>
+                    <input
+                      type="text"
+                      name="honours"
+                      value={item.honours}
+                      onChange={(event) =>
+                        handleEducationChange(
+                          index,
+                          event
+                        )
+                      }
+                      placeholder="Dean's List"
+                    />
+                  </div>
+                </div>
 
-                        <input
-                          type="month"
-                          name="endDate"
-                          value={
-                            educationItem.endDate
-                          }
-                          onChange={(event) =>
-                            handleEducationChange(
-                              index,
-                              event
-                            )
-                          }
-                        />
-                      </div>
-                    </div>
+                <div className="form-group">
+                  <label>Relevant coursework</label>
+                  <input
+                    type="text"
+                    name="relevantCourseworkText"
+                    value={item.relevantCourseworkText}
+                    onChange={(event) =>
+                      handleEducationChange(index, event)
+                    }
+                    placeholder="Data Structures, Web Development, Databases"
+                  />
+                </div>
 
-                    <div className="form-group">
-                      <label>Description</label>
-
-                      <textarea
-                        name="description"
-                        value={
-                          educationItem.description
-                        }
-                        onChange={(event) =>
-                          handleEducationChange(
-                            index,
-                            event
-                          )
-                        }
-                        rows="4"
-                        placeholder="Add relevant coursework, achievements, or program details."
-                      />
-                    </div>
-                  </article>
-                )
-              )}
-            </div>
-          )}
+                <div className="form-group">
+                  <label>Description</label>
+                  <textarea
+                    name="description"
+                    value={item.description}
+                    onChange={(event) =>
+                      handleEducationChange(index, event)
+                    }
+                    rows="3"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
-        {/* Save Bar */}
+        <section className="profile-section-card">
+          <div className="profile-section-heading">
+            <div>
+              <p className="dashboard-label">
+                Credentials
+              </p>
+              <h2>Certifications</h2>
+            </div>
+
+            <button
+              type="button"
+              className="secondary-action-button"
+              onClick={addCertification}
+            >
+              Add Certification
+            </button>
+          </div>
+
+          <div className="profile-entry-list">
+            {formData.certifications.map(
+              (item, index) => (
+                <article
+                  key={
+                    item._id ||
+                    `certification-${index}`
+                  }
+                  className="profile-entry-card"
+                >
+                  <div className="profile-entry-heading">
+                    <h3>
+                      Certification {index + 1}
+                    </h3>
+
+                    <button
+                      type="button"
+                      className="remove-entry-button"
+                      onClick={() =>
+                        removeCertification(index)
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>
+                        Certification name
+                      </label>
+                      <input
+                        type="text"
+                        name="name"
+                        value={item.name}
+                        onChange={(event) =>
+                          handleCertificationChange(
+                            index,
+                            event
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>
+                        Issuing organization
+                      </label>
+                      <input
+                        type="text"
+                        name="issuingOrganization"
+                        value={
+                          item.issuingOrganization
+                        }
+                        onChange={(event) =>
+                          handleCertificationChange(
+                            index,
+                            event
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Issue date</label>
+                      <input
+                        type="month"
+                        name="issueDate"
+                        value={item.issueDate}
+                        onChange={(event) =>
+                          handleCertificationChange(
+                            index,
+                            event
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>
+                        Expiration date
+                      </label>
+                      <input
+                        type="month"
+                        name="expirationDate"
+                        value={item.expirationDate}
+                        onChange={(event) =>
+                          handleCertificationChange(
+                            index,
+                            event
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Credential ID</label>
+                      <input
+                        type="text"
+                        name="credentialId"
+                        value={item.credentialId}
+                        onChange={(event) =>
+                          handleCertificationChange(
+                            index,
+                            event
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Credential URL</label>
+                      <input
+                        type="url"
+                        name="credentialUrl"
+                        value={item.credentialUrl}
+                        onChange={(event) =>
+                          handleCertificationChange(
+                            index,
+                            event
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                </article>
+              )
+            )}
+          </div>
+        </section>
+
+        <section className="profile-section-card">
+          <div className="profile-section-heading">
+            <div>
+              <p className="dashboard-label">
+                Communication
+              </p>
+              <h2>Languages</h2>
+            </div>
+
+            <button
+              type="button"
+              className="secondary-action-button"
+              onClick={addLanguage}
+            >
+              Add Language
+            </button>
+          </div>
+
+          <div className="profile-entry-list">
+            {formData.languages.map((item, index) => (
+              <article
+                key={item._id || `language-${index}`}
+                className="profile-entry-card"
+              >
+                <div className="profile-entry-heading">
+                  <h3>Language {index + 1}</h3>
+
+                  <button
+                    type="button"
+                    className="remove-entry-button"
+                    onClick={() => removeLanguage(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Language</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={item.name}
+                      onChange={(event) =>
+                        handleLanguageChange(index, event)
+                      }
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Proficiency</label>
+                    <select
+                      name="proficiency"
+                      value={item.proficiency}
+                      onChange={(event) =>
+                        handleLanguageChange(index, event)
+                      }
+                    >
+                      <option value="Basic">
+                        Basic
+                      </option>
+                      <option value="Conversational">
+                        Conversational
+                      </option>
+                      <option value="Professional">
+                        Professional
+                      </option>
+                      <option value="Fluent">
+                        Fluent
+                      </option>
+                      <option value="Native">
+                        Native
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="profile-section-card">
+          <div className="profile-section-heading">
+            <div>
+              <p className="dashboard-label">
+                Recognition
+              </p>
+              <h2>Awards & achievements</h2>
+            </div>
+
+            <button
+              type="button"
+              className="secondary-action-button"
+              onClick={addAward}
+            >
+              Add Award
+            </button>
+          </div>
+
+          <div className="profile-entry-list">
+            {formData.awards.map((item, index) => (
+              <article
+                key={item._id || `award-${index}`}
+                className="profile-entry-card"
+              >
+                <div className="profile-entry-heading">
+                  <h3>Award {index + 1}</h3>
+
+                  <button
+                    type="button"
+                    className="remove-entry-button"
+                    onClick={() => removeAward(index)}
+                  >
+                    Remove
+                  </button>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Award name</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={item.name}
+                      onChange={(event) =>
+                        handleAwardChange(index, event)
+                      }
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Issuer</label>
+                    <input
+                      type="text"
+                      name="issuer"
+                      value={item.issuer}
+                      onChange={(event) =>
+                        handleAwardChange(index, event)
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Date</label>
+                  <input
+                    type="month"
+                    name="date"
+                    value={item.date}
+                    onChange={(event) =>
+                      handleAwardChange(index, event)
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Description</label>
+                  <textarea
+                    name="description"
+                    value={item.description}
+                    onChange={(event) =>
+                      handleAwardChange(index, event)
+                    }
+                    rows="3"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="profile-section-card">
+          <div className="profile-section-heading">
+            <div>
+              <p className="dashboard-label">
+                Resume settings
+              </p>
+              <h2>Section visibility</h2>
+            </div>
+          </div>
+
+          <p className="field-help-text">
+            Choose which sections should appear on your
+            resume.
+          </p>
+
+          <div className="visibility-grid">
+            {Object.entries(
+              formData.sectionVisibility
+            ).map(([section, isVisible]) => (
+              <label
+                key={section}
+                className="visibility-toggle"
+              >
+                <input
+                  type="checkbox"
+                  name={section}
+                  checked={isVisible}
+                  onChange={handleVisibilityChange}
+                />
+
+                <span>
+                  {section.charAt(0).toUpperCase() +
+                    section.slice(1)}
+                </span>
+              </label>
+            ))}
+          </div>
+        </section>
 
         <div className="profile-save-bar">
           <div>
-            <strong>
-              Save your career profile
-            </strong>
-
+            <strong>Save your career profile</strong>
             <span>
               Your resume and cover letters will use
               this information.
