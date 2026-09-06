@@ -1569,201 +1569,260 @@ a {
   }
 }
 
-/* Resume Preview */
+/* =====================================
+   Professional Resume Preview
+===================================== */
 
 .resume-preview-page {
   min-height: 100vh;
-  padding: 45px 5% 80px;
-  background-color: #e9eef5;
+  padding: 42px 5% 80px;
+  background: #eef2f6;
 }
 
 .resume-preview-toolbar {
-  width: min(900px, 100%);
+  width: min(1100px, 100%);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 30px;
-  margin: 0 auto 28px;
-}
-
-.resume-preview-toolbar .back-link {
-  margin-bottom: 16px;
+  margin: 0 auto 30px;
 }
 
 .resume-preview-toolbar h1 {
-  margin-bottom: 7px;
+  margin: 5px 0 8px;
   color: #1e3a5f;
+  font-size: clamp(2rem, 4vw, 2.8rem);
 }
 
-.resume-preview-toolbar p {
-  color: #6b7280;
+.resume-preview-toolbar > div:first-child > p:last-child {
+  color: #64748b;
+  line-height: 1.6;
 }
 
-.resume-message {
-  width: min(900px, 100%);
+.resume-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.resume-print-button {
+  width: auto;
+  padding: 0 22px;
+}
+
+.resume-paper {
+  width: min(8.5in, 100%);
+  min-height: 11in;
   margin: 0 auto;
+  padding: 0.6in 0.7in;
+  background: #ffffff;
+  color: #111827;
+  font-family: Arial, Helvetica, sans-serif;
+  box-shadow: 0 15px 45px rgba(15, 23, 42, 0.13);
 }
 
-.resume-document {
-  width: min(900px, 100%);
-  min-height: 1100px;
-  margin: 0 auto;
-  padding: 58px 65px;
-  background-color: #ffffff;
-  box-shadow: 0 18px 45px rgba(30, 58, 95, 0.14);
-}
+/* Header */
 
-.resume-header {
-  padding-bottom: 24px;
-  border-bottom: 3px solid #1e3a5f;
+.resume-document-header {
+  padding-bottom: 14px;
+  border-bottom: 2px solid #1f2937;
   text-align: center;
 }
 
-.resume-header h1 {
-  color: #172b44;
-  font-size: 2.6rem;
+.resume-document-header h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 26pt;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
-.resume-title {
-  margin-top: 8px;
-  color: #3b82f6;
-  font-size: 1.1rem;
+.resume-professional-title {
+  margin: 5px 0 8px;
+  color: #374151;
+  font-size: 12pt;
   font-weight: 600;
 }
 
 .resume-contact-line {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 17px;
-  color: #4b5563;
-  font-size: 0.88rem;
+  justify-content: center;
+  gap: 0;
+  color: #374151;
+  font-size: 9.5pt;
+  line-height: 1.5;
 }
 
-.resume-contact-line span:not(:last-child)::after {
-  content: "•";
-  margin-left: 18px;
-  color: #94a3b8;
+.resume-contact-separator {
+  margin: 0 7px;
 }
 
-.resume-links {
+.resume-link-line {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 12px;
+  justify-content: center;
+  gap: 5px 14px;
+  margin-top: 5px;
+  font-size: 9pt;
 }
 
-.resume-links a {
-  color: #2563eb;
-  font-size: 0.85rem;
-  font-weight: 600;
+.resume-link-line a,
+.resume-project-links a {
+  color: #1f4e79;
+  text-decoration: none;
 }
+
+/* Sections */
 
 .resume-section {
-  margin-top: 30px;
+  margin-top: 16px;
 }
 
-.resume-section > h2 {
-  margin-bottom: 16px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid #cbd5e1;
-  color: #1e3a5f;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
+.resume-section h2 {
+  margin: 0 0 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #4b5563;
+  color: #111827;
+  font-size: 11.5pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-.resume-summary {
-  color: #374151;
-  font-size: 0.94rem;
-  line-height: 1.75;
+.resume-summary-text {
+  margin: 0;
+  font-size: 9.7pt;
+  line-height: 1.45;
 }
 
-.resume-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.resume-skills-line {
+  color: #1f2937;
+  font-size: 9.5pt;
+  line-height: 1.55;
 }
 
-.resume-skills span {
-  padding: 6px 10px;
-  border-radius: 5px;
-  background-color: #edf2f7;
-  color: #26374a;
-  font-size: 0.82rem;
-  font-weight: 500;
-}
+/* Experience, Education, Projects */
 
 .resume-entry-list {
   display: grid;
-  gap: 23px;
+  gap: 13px;
 }
 
 .resume-entry {
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .resume-entry-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 25px;
+  gap: 18px;
 }
 
 .resume-entry-header h3 {
-  color: #1e3a5f;
-  font-size: 1rem;
+  margin: 0;
+  color: #111827;
+  font-size: 10.5pt;
+  font-weight: 700;
 }
 
-.resume-entry-header p {
-  margin-top: 4px;
-  color: #4b5563;
-  font-size: 0.88rem;
-  font-weight: 500;
+.resume-entry-organization {
+  margin: 2px 0 0;
+  color: #374151;
+  font-size: 9.4pt;
+  font-style: italic;
 }
 
-.resume-entry-header > span {
+.resume-entry-date {
   flex-shrink: 0;
+  color: #374151;
+  font-size: 9pt;
+  font-weight: 600;
+  text-align: right;
+}
+
+.resume-entry-description {
+  margin: 5px 0 0;
+  color: #1f2937;
+  font-size: 9.3pt;
+  line-height: 1.45;
+}
+
+.resume-bullet-list-preview {
+  margin: 5px 0 0 18px;
+  padding: 0;
+}
+
+.resume-bullet-list-preview li {
+  margin-bottom: 3px;
+  padding-left: 2px;
+  color: #1f2937;
+  font-size: 9.3pt;
+  line-height: 1.4;
+}
+
+.resume-bullet-list-preview li:last-child {
+  margin-bottom: 0;
+}
+
+.resume-project-tech {
+  margin: 3px 0 0;
+  color: #475569;
+  font-size: 9pt;
+  font-weight: 600;
+}
+
+.resume-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 5px;
+  font-size: 8.8pt;
+}
+
+.resume-education-extra,
+.resume-coursework {
+  margin: 5px 0 0;
+  color: #1f2937;
+  font-size: 9.2pt;
+  line-height: 1.4;
+}
+
+/* Certifications / Awards */
+
+.resume-simple-list {
+  display: grid;
+  gap: 7px;
+}
+
+.resume-simple-entry {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  color: #1f2937;
+  font-size: 9.3pt;
+  line-height: 1.4;
+}
+
+.resume-inline-detail {
+  display: block;
+  margin-top: 2px;
   color: #64748b;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 8.7pt;
 }
 
-.resume-description {
-  margin-top: 10px;
-  color: #4b5563;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  white-space: pre-line;
+.resume-award-entry {
+  align-items: flex-start;
 }
 
-.resume-empty-warning {
-  margin-top: 40px;
-  padding: 28px;
-  border: 1px dashed #94a3b8;
-  border-radius: 10px;
-  text-align: center;
-}
+/* Responsive */
 
-.resume-empty-warning h2 {
-  margin-bottom: 9px;
-  color: #1e3a5f;
-}
-
-.resume-empty-warning p {
-  margin-bottom: 15px;
-  color: #6b7280;
-}
-
-.resume-empty-warning a {
-  color: #2563eb;
-  font-weight: 600;
-}
-
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   .resume-preview-page {
     padding: 30px 3% 60px;
   }
@@ -1773,65 +1832,89 @@ a {
     flex-direction: column;
   }
 
-  .resume-preview-toolbar button {
+  .resume-preview-actions {
     width: 100%;
+    flex-direction: column;
   }
 
-  .resume-document {
+  .resume-preview-actions a,
+  .resume-preview-actions button {
+    width: 100%;
+    text-align: center;
+  }
+
+  .resume-paper {
     min-height: auto;
-    padding: 38px 24px;
+    padding: 32px 25px;
   }
 
-  .resume-header h1 {
-    font-size: 2rem;
-  }
-
-  .resume-contact-line {
+  .resume-entry-header,
+  .resume-simple-entry {
     flex-direction: column;
+    gap: 4px;
   }
 
-  .resume-contact-line span::after {
-    display: none;
-  }
-
-  .resume-entry-header {
-    flex-direction: column;
-    gap: 8px;
+  .resume-entry-date {
+    text-align: left;
   }
 }
 
-/* Print Resume */
+/* =====================================
+   Resume Printing
+===================================== */
 
 @media print {
   body {
-    background-color: #ffffff;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .no-print {
+    display: none !important;
   }
 
   .resume-preview-page {
+    min-height: auto;
+    margin: 0;
     padding: 0;
-    background-color: #ffffff;
+    background: #ffffff;
   }
 
-  .resume-preview-toolbar {
-    display: none;
-  }
-
-  .resume-document {
+  .resume-paper {
     width: 100%;
     min-height: auto;
+    margin: 0;
     padding: 0;
     box-shadow: none;
   }
 
-  .resume-links a {
-    color: #000000;
+  .resume-document-header {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .resume-section h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .resume-entry,
+  .resume-simple-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
   }
 
   @page {
     size: letter;
-    margin: 0.65in;
+    margin: 0.55in 0.65in;
   }
 }
+
 
 /* Cover Letters */
 
