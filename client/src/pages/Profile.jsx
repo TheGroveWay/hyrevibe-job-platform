@@ -13,15 +13,34 @@ const emptyExperience = {
   endDate: "",
   currentRole: false,
   description: "",
+  bullets: [],
 };
 
 const emptyEducation = {
   school: "",
   program: "",
+  credential: "",
   location: "",
   startDate: "",
   endDate: "",
+  currentlyStudying: false,
+  expectedGraduation: "",
+  gpa: "",
+  honours: "",
+  relevantCoursework: [],
   description: "",
+};
+
+const emptyProject = {
+  name: "",
+  role: "",
+  description: "",
+  bullets: [],
+  technologiesText: "",
+  projectUrl: "",
+  githubUrl: "",
+  startDate: "",
+  endDate: "",
 };
 
 const initialFormData = {
@@ -39,6 +58,7 @@ const initialFormData = {
   skillsText: "",
   experience: [],
   education: [],
+  projects: [],
 };
 
 function Profile() {
@@ -74,11 +94,32 @@ function Profile() {
           skillsText: Array.isArray(profile.skills)
             ? profile.skills.join(", ")
             : "",
+
           experience: Array.isArray(profile.experience)
-            ? profile.experience
+            ? profile.experience.map((item) => ({
+                ...item,
+                bullets: Array.isArray(item.bullets)
+                  ? item.bullets
+                  : [],
+              }))
             : [],
+
           education: Array.isArray(profile.education)
             ? profile.education
+            : [],
+
+          projects: Array.isArray(profile.projects)
+            ? profile.projects.map((item) => ({
+                ...item,
+                bullets: Array.isArray(item.bullets)
+                  ? item.bullets
+                  : [],
+                technologiesText: Array.isArray(
+                  item.technologies
+                )
+                  ? item.technologies.join(", ")
+                  : "",
+              }))
             : [],
         });
       } catch (error) {
@@ -136,31 +177,15 @@ function Profile() {
     clearMessage();
   };
 
-  const handleEducationChange = (index, event) => {
-    const { name, value } = event.target;
-
-    setFormData((currentData) => ({
-      ...currentData,
-      education: currentData.education.map(
-        (educationItem, itemIndex) =>
-          itemIndex === index
-            ? {
-                ...educationItem,
-                [name]: value,
-              }
-            : educationItem
-      ),
-    }));
-
-    clearMessage();
-  };
-
   const addExperience = () => {
     setFormData((currentData) => ({
       ...currentData,
       experience: [
         ...currentData.experience,
-        { ...emptyExperience },
+        {
+          ...emptyExperience,
+          bullets: [],
+        },
       ],
     }));
   };
@@ -174,12 +199,100 @@ function Profile() {
     }));
   };
 
+  const addExperienceBullet = (experienceIndex) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      experience: currentData.experience.map(
+        (experienceItem, index) =>
+          index === experienceIndex
+            ? {
+                ...experienceItem,
+                bullets: [
+                  ...(experienceItem.bullets || []),
+                  "",
+                ],
+              }
+            : experienceItem
+      ),
+    }));
+  };
+
+  const handleExperienceBulletChange = (
+    experienceIndex,
+    bulletIndex,
+    value
+  ) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      experience: currentData.experience.map(
+        (experienceItem, index) =>
+          index === experienceIndex
+            ? {
+                ...experienceItem,
+                bullets: experienceItem.bullets.map(
+                  (bullet, currentBulletIndex) =>
+                    currentBulletIndex === bulletIndex
+                      ? value
+                      : bullet
+                ),
+              }
+            : experienceItem
+      ),
+    }));
+
+    clearMessage();
+  };
+
+  const removeExperienceBullet = (
+    experienceIndex,
+    bulletIndex
+  ) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      experience: currentData.experience.map(
+        (experienceItem, index) =>
+          index === experienceIndex
+            ? {
+                ...experienceItem,
+                bullets: experienceItem.bullets.filter(
+                  (_, currentBulletIndex) =>
+                    currentBulletIndex !== bulletIndex
+                ),
+              }
+            : experienceItem
+      ),
+    }));
+  };
+
+  const handleEducationChange = (index, event) => {
+    const { name, value, type, checked } = event.target;
+
+    setFormData((currentData) => ({
+      ...currentData,
+      education: currentData.education.map(
+        (educationItem, itemIndex) =>
+          itemIndex === index
+            ? {
+                ...educationItem,
+                [name]:
+                  type === "checkbox" ? checked : value,
+              }
+            : educationItem
+      ),
+    }));
+
+    clearMessage();
+  };
+
   const addEducation = () => {
     setFormData((currentData) => ({
       ...currentData,
       education: [
         ...currentData.education,
-        { ...emptyEducation },
+        {
+          ...emptyEducation,
+          relevantCoursework: [],
+        },
       ],
     }));
   };
@@ -189,6 +302,112 @@ function Profile() {
       ...currentData,
       education: currentData.education.filter(
         (_, itemIndex) => itemIndex !== index
+      ),
+    }));
+  };
+
+  const handleProjectChange = (index, event) => {
+    const { name, value } = event.target;
+
+    setFormData((currentData) => ({
+      ...currentData,
+      projects: currentData.projects.map(
+        (projectItem, itemIndex) =>
+          itemIndex === index
+            ? {
+                ...projectItem,
+                [name]: value,
+              }
+            : projectItem
+      ),
+    }));
+
+    clearMessage();
+  };
+
+  const addProject = () => {
+    setFormData((currentData) => ({
+      ...currentData,
+      projects: [
+        ...currentData.projects,
+        {
+          ...emptyProject,
+          bullets: [],
+        },
+      ],
+    }));
+  };
+
+  const removeProject = (index) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      projects: currentData.projects.filter(
+        (_, itemIndex) => itemIndex !== index
+      ),
+    }));
+  };
+
+  const addProjectBullet = (projectIndex) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      projects: currentData.projects.map(
+        (projectItem, index) =>
+          index === projectIndex
+            ? {
+                ...projectItem,
+                bullets: [
+                  ...(projectItem.bullets || []),
+                  "",
+                ],
+              }
+            : projectItem
+      ),
+    }));
+  };
+
+  const handleProjectBulletChange = (
+    projectIndex,
+    bulletIndex,
+    value
+  ) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      projects: currentData.projects.map(
+        (projectItem, index) =>
+          index === projectIndex
+            ? {
+                ...projectItem,
+                bullets: projectItem.bullets.map(
+                  (bullet, currentBulletIndex) =>
+                    currentBulletIndex === bulletIndex
+                      ? value
+                      : bullet
+                ),
+              }
+            : projectItem
+      ),
+    }));
+
+    clearMessage();
+  };
+
+  const removeProjectBullet = (
+    projectIndex,
+    bulletIndex
+  ) => {
+    setFormData((currentData) => ({
+      ...currentData,
+      projects: currentData.projects.map(
+        (projectItem, index) =>
+          index === projectIndex
+            ? {
+                ...projectItem,
+                bullets: projectItem.bullets.filter(
+                  (_, currentBulletIndex) =>
+                    currentBulletIndex !== bulletIndex
+                ),
+              }
+            : projectItem
       ),
     }));
   };
@@ -204,6 +423,28 @@ function Profile() {
         .map((skill) => skill.trim())
         .filter(Boolean);
 
+      const experience = formData.experience.map(
+        (item) => ({
+          ...item,
+          bullets: (item.bullets || [])
+            .map((bullet) => bullet.trim())
+            .filter(Boolean),
+        })
+      );
+
+      const projects = formData.projects.map((item) => ({
+        ...item,
+
+        technologies: item.technologiesText
+          .split(",")
+          .map((technology) => technology.trim())
+          .filter(Boolean),
+
+        bullets: (item.bullets || [])
+          .map((bullet) => bullet.trim())
+          .filter(Boolean),
+      }));
+
       const result = await updateProfile({
         firstName: formData.firstName,
         lastName: formData.lastName,
@@ -214,12 +455,14 @@ function Profile() {
         linkedinUrl: formData.linkedinUrl,
         portfolioUrl: formData.portfolioUrl,
         githubUrl: formData.githubUrl,
-        professionalTitle: formData.professionalTitle,
+        professionalTitle:
+          formData.professionalTitle,
         professionalSummary:
           formData.professionalSummary,
         skills,
-        experience: formData.experience,
+        experience,
         education: formData.education,
+        projects,
       });
 
       const existingStorage =
@@ -278,8 +521,8 @@ function Profile() {
           <h1>Build your professional profile</h1>
 
           <p>
-            This information will later be used to create
-            resumes and tailored cover letters.
+            This information powers your resume and
+            tailored cover letters.
           </p>
         </div>
       </header>
@@ -296,12 +539,15 @@ function Profile() {
         className="profile-form"
         onSubmit={handleSubmit}
       >
+        {/* Contact Information */}
+
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
                 Personal details
               </p>
+
               <h2>Contact information</h2>
             </div>
           </div>
@@ -355,7 +601,9 @@ function Profile() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="profile-city">City</label>
+              <label htmlFor="profile-city">
+                City
+              </label>
 
               <input
                 type="text"
@@ -401,12 +649,15 @@ function Profile() {
           </div>
         </section>
 
+        {/* Professional Summary */}
+
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
                 Professional overview
               </p>
+
               <h2>Career summary</h2>
             </div>
           </div>
@@ -437,9 +688,9 @@ function Profile() {
               name="professionalSummary"
               value={formData.professionalSummary}
               onChange={handleChange}
-              placeholder="Write a brief summary of your experience, strengths, and career goals."
+              placeholder="Write a brief summary of your experience, strengths, and career direction."
               rows="6"
-              maxLength="2000"
+              maxLength="2500"
             />
           </div>
 
@@ -463,12 +714,15 @@ function Profile() {
           </div>
         </section>
 
+        {/* Professional Links */}
+
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
                 Online presence
               </p>
+
               <h2>Professional links</h2>
             </div>
           </div>
@@ -519,12 +773,15 @@ function Profile() {
           </div>
         </section>
 
+        {/* Work Experience */}
+
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
                 Employment
               </p>
+
               <h2>Work experience</h2>
             </div>
 
@@ -553,7 +810,9 @@ function Profile() {
                     className="profile-entry-card"
                   >
                     <div className="profile-entry-heading">
-                      <h3>Experience {index + 1}</h3>
+                      <h3>
+                        Experience {index + 1}
+                      </h3>
 
                       <button
                         type="button"
@@ -568,9 +827,7 @@ function Profile() {
 
                     <div className="form-row">
                       <div className="form-group">
-                        <label>
-                          Company
-                        </label>
+                        <label>Company</label>
 
                         <input
                           type="text"
@@ -589,9 +846,7 @@ function Profile() {
                       </div>
 
                       <div className="form-group">
-                        <label>
-                          Position
-                        </label>
+                        <label>Position</label>
 
                         <input
                           type="text"
@@ -630,9 +885,7 @@ function Profile() {
 
                     <div className="form-row">
                       <div className="form-group">
-                        <label>
-                          Start date
-                        </label>
+                        <label>Start date</label>
 
                         <input
                           type="month"
@@ -693,7 +946,7 @@ function Profile() {
 
                     <div className="form-group">
                       <label>
-                        Description
+                        General description
                       </label>
 
                       <textarea
@@ -707,9 +960,85 @@ function Profile() {
                             event
                           )
                         }
-                        rows="5"
-                        placeholder="Describe your responsibilities, achievements, and technologies used."
+                        rows="4"
+                        placeholder="Add a short overview of the role. Specific accomplishments should be entered as bullet points below."
                       />
+                    </div>
+
+                    <div className="resume-bullet-editor">
+                      <div className="resume-bullet-heading">
+                        <div>
+                          <h4>
+                            Achievement bullet points
+                          </h4>
+
+                          <p>
+                            Focus on what you
+                            accomplished, how you did it,
+                            and the result.
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="small-secondary-button"
+                          onClick={() =>
+                            addExperienceBullet(index)
+                          }
+                        >
+                          Add Bullet
+                        </button>
+                      </div>
+
+                      {(experienceItem.bullets || [])
+                        .length === 0 ? (
+                        <p className="bullet-empty-message">
+                          No achievement bullets added
+                          yet.
+                        </p>
+                      ) : (
+                        <div className="resume-bullet-list">
+                          {experienceItem.bullets.map(
+                            (bullet, bulletIndex) => (
+                              <div
+                                key={`experience-${index}-bullet-${bulletIndex}`}
+                                className="resume-bullet-row"
+                              >
+                                <span className="bullet-symbol">
+                                  •
+                                </span>
+
+                                <textarea
+                                  value={bullet}
+                                  onChange={(event) =>
+                                    handleExperienceBulletChange(
+                                      index,
+                                      bulletIndex,
+                                      event.target.value
+                                    )
+                                  }
+                                  rows="2"
+                                  placeholder="Example: Reduced processing time by 20% by automating recurring reports."
+                                />
+
+                                <button
+                                  type="button"
+                                  className="remove-bullet-button"
+                                  onClick={() =>
+                                    removeExperienceBullet(
+                                      index,
+                                      bulletIndex
+                                    )
+                                  }
+                                  aria-label="Remove achievement bullet"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      )}
                     </div>
                   </article>
                 )
@@ -718,12 +1047,308 @@ function Profile() {
           )}
         </section>
 
+        {/* Projects */}
+
+        <section className="profile-section-card">
+          <div className="profile-section-heading">
+            <div>
+              <p className="dashboard-label">
+                Portfolio work
+              </p>
+
+              <h2>Projects</h2>
+            </div>
+
+            <button
+              type="button"
+              className="secondary-action-button"
+              onClick={addProject}
+            >
+              Add Project
+            </button>
+          </div>
+
+          {formData.projects.length === 0 ? (
+            <div className="profile-empty-section">
+              <p>No projects added yet.</p>
+            </div>
+          ) : (
+            <div className="profile-entry-list">
+              {formData.projects.map(
+                (projectItem, index) => (
+                  <article
+                    key={
+                      projectItem._id ||
+                      `project-${index}`
+                    }
+                    className="profile-entry-card"
+                  >
+                    <div className="profile-entry-heading">
+                      <h3>
+                        Project {index + 1}
+                      </h3>
+
+                      <button
+                        type="button"
+                        className="remove-entry-button"
+                        onClick={() =>
+                          removeProject(index)
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Project name</label>
+
+                        <input
+                          type="text"
+                          name="name"
+                          value={projectItem.name}
+                          onChange={(event) =>
+                            handleProjectChange(
+                              index,
+                              event
+                            )
+                          }
+                          placeholder="HyreVibe"
+                          required
+                        />
+                      </div>
+
+                      <div className="form-group">
+                        <label>Your role</label>
+
+                        <input
+                          type="text"
+                          name="role"
+                          value={projectItem.role}
+                          onChange={(event) =>
+                            handleProjectChange(
+                              index,
+                              event
+                            )
+                          }
+                          placeholder="Full-Stack Developer"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label>
+                        Project overview
+                      </label>
+
+                      <textarea
+                        name="description"
+                        value={
+                          projectItem.description
+                        }
+                        onChange={(event) =>
+                          handleProjectChange(
+                            index,
+                            event
+                          )
+                        }
+                        rows="4"
+                        placeholder="Briefly explain what the project does and the problem it solves."
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Technologies</label>
+
+                      <input
+                        type="text"
+                        name="technologiesText"
+                        value={
+                          projectItem.technologiesText
+                        }
+                        onChange={(event) =>
+                          handleProjectChange(
+                            index,
+                            event
+                          )
+                        }
+                        placeholder="React, Node.js, Express, MongoDB"
+                      />
+
+                      <small className="field-help-text">
+                        Separate technologies with
+                        commas.
+                      </small>
+                    </div>
+
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Project URL</label>
+
+                        <input
+                          type="url"
+                          name="projectUrl"
+                          value={
+                            projectItem.projectUrl
+                          }
+                          onChange={(event) =>
+                            handleProjectChange(
+                              index,
+                              event
+                            )
+                          }
+                          placeholder="https://hyrevibe.example.com"
+                        />
+                      </div>
+
+                      <div className="form-group">
+                        <label>GitHub URL</label>
+
+                        <input
+                          type="url"
+                          name="githubUrl"
+                          value={
+                            projectItem.githubUrl
+                          }
+                          onChange={(event) =>
+                            handleProjectChange(
+                              index,
+                              event
+                            )
+                          }
+                          placeholder="https://github.com/username/project"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-row">
+                      <div className="form-group">
+                        <label>Start date</label>
+
+                        <input
+                          type="month"
+                          name="startDate"
+                          value={
+                            projectItem.startDate
+                          }
+                          onChange={(event) =>
+                            handleProjectChange(
+                              index,
+                              event
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div className="form-group">
+                        <label>End date</label>
+
+                        <input
+                          type="month"
+                          name="endDate"
+                          value={
+                            projectItem.endDate
+                          }
+                          onChange={(event) =>
+                            handleProjectChange(
+                              index,
+                              event
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="resume-bullet-editor">
+                      <div className="resume-bullet-heading">
+                        <div>
+                          <h4>
+                            Project bullet points
+                          </h4>
+
+                          <p>
+                            Describe the features you
+                            built, technical decisions,
+                            and results.
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="small-secondary-button"
+                          onClick={() =>
+                            addProjectBullet(index)
+                          }
+                        >
+                          Add Bullet
+                        </button>
+                      </div>
+
+                      {(projectItem.bullets || [])
+                        .length === 0 ? (
+                        <p className="bullet-empty-message">
+                          No project bullets added yet.
+                        </p>
+                      ) : (
+                        <div className="resume-bullet-list">
+                          {projectItem.bullets.map(
+                            (bullet, bulletIndex) => (
+                              <div
+                                key={`project-${index}-bullet-${bulletIndex}`}
+                                className="resume-bullet-row"
+                              >
+                                <span className="bullet-symbol">
+                                  •
+                                </span>
+
+                                <textarea
+                                  value={bullet}
+                                  onChange={(event) =>
+                                    handleProjectBulletChange(
+                                      index,
+                                      bulletIndex,
+                                      event.target.value
+                                    )
+                                  }
+                                  rows="2"
+                                  placeholder="Example: Built secure JWT authentication and protected React routes."
+                                />
+
+                                <button
+                                  type="button"
+                                  className="remove-bullet-button"
+                                  onClick={() =>
+                                    removeProjectBullet(
+                                      index,
+                                      bulletIndex
+                                    )
+                                  }
+                                  aria-label="Remove project bullet"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                )
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Education */}
+
         <section className="profile-section-card">
           <div className="profile-section-heading">
             <div>
               <p className="dashboard-label">
                 Education
               </p>
+
               <h2>Academic background</h2>
             </div>
 
@@ -752,7 +1377,9 @@ function Profile() {
                     className="profile-entry-card"
                   >
                     <div className="profile-entry-heading">
-                      <h3>Education {index + 1}</h3>
+                      <h3>
+                        Education {index + 1}
+                      </h3>
 
                       <button
                         type="button"
@@ -767,9 +1394,7 @@ function Profile() {
 
                     <div className="form-row">
                       <div className="form-group">
-                        <label>
-                          School
-                        </label>
+                        <label>School</label>
 
                         <input
                           type="text"
@@ -829,9 +1454,7 @@ function Profile() {
 
                     <div className="form-row">
                       <div className="form-group">
-                        <label>
-                          Start date
-                        </label>
+                        <label>Start date</label>
 
                         <input
                           type="month"
@@ -849,9 +1472,7 @@ function Profile() {
                       </div>
 
                       <div className="form-group">
-                        <label>
-                          End date
-                        </label>
+                        <label>End date</label>
 
                         <input
                           type="month"
@@ -894,12 +1515,17 @@ function Profile() {
           )}
         </section>
 
+        {/* Save Bar */}
+
         <div className="profile-save-bar">
           <div>
-            <strong>Save your career profile</strong>
+            <strong>
+              Save your career profile
+            </strong>
+
             <span>
-              Your information will be stored securely
-              in your account.
+              Your resume and cover letters will use
+              this information.
             </span>
           </div>
 

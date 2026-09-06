@@ -2135,3 +2135,129 @@ a {
     margin: 0.8in;
   }
 }
+
+/* Resume Bullet and Project Editors */
+
+.resume-bullet-editor {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #dce3ec;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.resume-bullet-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.resume-bullet-heading h4 {
+  margin-bottom: 4px;
+  color: #1e3a5f;
+}
+
+.resume-bullet-heading p {
+  color: #6b7280;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.small-secondary-button {
+  min-height: 38px;
+  flex-shrink: 0;
+  padding: 0 14px;
+  border: 1px solid #93c5fd;
+  border-radius: 7px;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.small-secondary-button:hover {
+  background-color: #dbeafe;
+}
+
+.resume-bullet-list {
+  display: grid;
+  gap: 12px;
+}
+
+.resume-bullet-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bullet-symbol {
+  padding-top: 11px;
+  color: #1e3a5f;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.resume-bullet-row textarea {
+  width: 100%;
+  min-height: 65px;
+  padding: 11px 13px;
+  border: 1px solid #d5dce5;
+  border-radius: 8px;
+  outline: none;
+  background-color: #ffffff;
+  color: #1f2937;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.resume-bullet-row textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.remove-bullet-button {
+  width: 32px;
+  height: 32px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 50%;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.remove-bullet-button:hover {
+  background-color: #fecaca;
+}
+
+.bullet-empty-message {
+  color: #94a3b8;
+  font-size: 0.84rem;
+  font-style: italic;
+}
+
+@media (max-width: 650px) {
+  .resume-bullet-heading {
+    flex-direction: column;
+  }
+
+  .small-secondary-button {
+    width: 100%;
+  }
+
+  .resume-bullet-row {
+    grid-template-columns: auto 1fr;
+  }
+
+  .remove-bullet-button {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
