@@ -3,6 +3,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const applicationRoutes = require("./routes/applicationRoutes");
 const coverLetterRoutes = require("./routes/coverLetterRoutes");
+const resumeRoutes = require("./routes/resumeRoutes");
 
 const connectDatabase = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
@@ -31,6 +32,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/cover-letters", coverLetterRoutes);
+app.use("/api/resumes", resumeRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

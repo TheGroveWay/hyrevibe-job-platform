@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { getApplications } from "../services/applicationService";
+
 import {
   createCoverLetter,
   deleteCoverLetter,
@@ -8,46 +8,88 @@ import {
   updateCoverLetter,
 } from "../services/coverLetterService";
 
+import {
+  getApplications,
+} from "../services/applicationService";
+
+import {
+  getProfile,
+} from "../services/profileService";
+
 const initialFormData = {
   applicationId: "",
   company: "",
   position: "",
   hiringManager: "",
   jobDescription: "",
+  emphasis: "Balanced",
+  additionalInstructions: "",
 };
 
 function CoverLetters() {
-  const [applications, setApplications] = useState([]);
-  const [coverLetters, setCoverLetters] = useState([]);
-  const [selectedLetter, setSelectedLetter] = useState(null);
-  const [formData, setFormData] = useState(initialFormData);
-  const [editableContent, setEditableContent] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const [applications, setApplications] =
+    useState([]);
 
-  const [message, setMessage] = useState({
-    type: "",
-    text: "",
-  });
+  const [coverLetters, setCoverLetters] =
+    useState([]);
+
+  const [profileUser, setProfileUser] =
+    useState(null);
+
+  const [formData, setFormData] =
+    useState(initialFormData);
+
+  const [selectedCoverLetter, setSelectedCoverLetter] =
+    useState(null);
+
+  const [editableContent, setEditableContent] =
+    useState("");
+
+  const [isLoading, setIsLoading] =
+    useState(true);
+
+  const [isGenerating, setIsGenerating] =
+    useState(false);
+
+  const [isSaving, setIsSaving] =
+    useState(false);
+
+  const [message, setMessage] =
+    useState({
+      type: "",
+      text: "",
+    });
 
   useEffect(() => {
     const loadPageData = async () => {
       try {
-        const [applicationResult, coverLetterResult] =
-          await Promise.all([
-            getApplications(),
-            getCoverLetters(),
-          ]);
+        const [
+          applicationResult,
+          coverLetterResult,
+          profileResult,
+        ] = await Promise.all([
+          getApplications(),
+          getCoverLetters(),
+          getProfile(),
+        ]);
 
-        setApplications(applicationResult.applications || []);
-        setCoverLetters(coverLetterResult.coverLetters || []);
+        setApplications(
+          applicationResult.applications || []
+        );
+
+        setCoverLetters(
+          coverLetterResult.coverLetters || []
+        );
+
+        setProfileUser(
+          profileResult.user || null
+        );
       } catch (error) {
         setMessage({
           type: "error",
           text:
             error.response?.data?.message ||
-            "Unable to load cover-letter information.",
+            "Unable to load cover letter data.",
         });
       } finally {
         setIsLoading(false);
@@ -66,7 +108,7 @@ function CoverLetters() {
     }
   };
 
-  const handleChange = (event) => {
+  const handleFormChange = (event) => {
     const { name, value } = event.target;
 
     setFormData((currentData) => ({
@@ -77,218 +119,362 @@ function CoverLetters() {
     clearMessage();
   };
 
-  const handleApplicationSelection = (event) => {
-    const applicationId = event.target.value;
+  const handleApplicationChange = (
+    event
+  ) => {
+    const applicationId =
+      event.target.value;
 
-    const application = applications.find(
-      (currentApplication) =>
-        currentApplication._id === applicationId
-    );
+    const application =
+      applications.find(
+        (item) =>
+          item._id === applicationId
+      );
+
+    if (!application) {
+      setFormData((currentData) => ({
+        ...currentData,
+        applicationId: "",
+      }));
+
+      return;
+    }
 
     setFormData((currentData) => ({
       ...currentData,
-      applicationId,
-      company: application?.company || "",
-      position: application?.position || "",
+      applicationId:
+        application._id,
+
+      company:
+        application.company || "",
+
+      position:
+        application.position || "",
+
+      jobDescription:
+        currentData.jobDescription || "",
     }));
 
     clearMessage();
   };
 
-  const handleGenerate = async (event) => {
+  const handleGenerate = async (
+    event
+  ) => {
     event.preventDefault();
 
     try {
       setIsGenerating(true);
+      clearMessage();
 
-      const payload = {
-        applicationId: formData.applicationId || undefined,
-        company: formData.company,
-        position: formData.position,
-        hiringManager: formData.hiringManager,
-        jobDescription: formData.jobDescription,
-      };
+      const result =
+        await createCoverLetter({
+          applicationId:
+            formData.applicationId || null,
 
-      const result = await createCoverLetter(payload);
+          company:
+            formData.company,
 
-      setCoverLetters((currentLetters) => [
-        result.coverLetter,
-        ...currentLetters,
-      ]);
+          position:
+            formData.position,
 
-      setSelectedLetter(result.coverLetter);
-      setEditableContent(result.coverLetter.content);
+          hiringManager:
+            formData.hiringManager,
+
+          jobDescription:
+            formData.jobDescription,
+
+          emphasis:
+            formData.emphasis,
+
+          additionalInstructions:
+            formData.additionalInstructions,
+        });
+
+      const newLetter =
+        result.coverLetter;
+
+      setCoverLetters(
+        (currentLetters) => [
+          newLetter,
+          ...currentLetters,
+        ]
+      );
+
+      setSelectedCoverLetter(
+        newLetter
+      );
+
+      setEditableContent(
+        newLetter.content || ""
+      );
 
       setMessage({
         type: "success",
-        text: result.message,
+        text:
+          "Cover letter generated successfully.",
       });
     } catch (error) {
       setMessage({
         type: "error",
         text:
           error.response?.data?.message ||
-          "Unable to generate the cover letter.",
+          "Unable to generate cover letter.",
       });
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const handleSelectLetter = (coverLetter) => {
-    setSelectedLetter(coverLetter);
-    setEditableContent(coverLetter.content);
+  const handleSelectLetter = (
+    letter
+  ) => {
+    setSelectedCoverLetter(letter);
+
+    setEditableContent(
+      letter.content || ""
+    );
 
     setFormData({
-      applicationId: coverLetter.application || "",
-      company: coverLetter.company || "",
-      position: coverLetter.position || "",
-      hiringManager: coverLetter.hiringManager || "",
-      jobDescription: coverLetter.jobDescription || "",
+      applicationId:
+        letter.application || "",
+
+      company:
+        letter.company || "",
+
+      position:
+        letter.position || "",
+
+      hiringManager:
+        letter.hiringManager || "",
+
+      jobDescription:
+        letter.jobDescription || "",
+
+      emphasis: "Balanced",
+
+      additionalInstructions: "",
     });
 
-    setMessage({
-      type: "",
-      text: "",
-    });
+    clearMessage();
+  };
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+  const handleNewLetter = () => {
+    setSelectedCoverLetter(null);
+
+    setEditableContent("");
+
+    setFormData(initialFormData);
+
+    clearMessage();
   };
 
   const handleSaveChanges = async () => {
-    if (!selectedLetter) {
+    if (!selectedCoverLetter) {
       return;
     }
 
     try {
       setIsSaving(true);
+      clearMessage();
 
-      const result = await updateCoverLetter(
-        selectedLetter._id,
-        {
-          company: formData.company,
-          position: formData.position,
-          hiringManager: formData.hiringManager,
-          jobDescription: formData.jobDescription,
-          content: editableContent,
-        }
+      const result =
+        await updateCoverLetter(
+          selectedCoverLetter._id,
+          {
+            company:
+              formData.company,
+
+            position:
+              formData.position,
+
+            hiringManager:
+              formData.hiringManager,
+
+            jobDescription:
+              formData.jobDescription,
+
+            content:
+              editableContent,
+          }
+        );
+
+      const updatedLetter =
+        result.coverLetter;
+
+      setSelectedCoverLetter(
+        updatedLetter
       );
 
-      setSelectedLetter(result.coverLetter);
-
-      setCoverLetters((currentLetters) =>
-        currentLetters.map((coverLetter) =>
-          coverLetter._id === result.coverLetter._id
-            ? result.coverLetter
-            : coverLetter
-        )
+      setCoverLetters(
+        (currentLetters) =>
+          currentLetters.map(
+            (letter) =>
+              letter._id ===
+              updatedLetter._id
+                ? updatedLetter
+                : letter
+          )
       );
 
       setMessage({
         type: "success",
-        text: result.message,
+        text:
+          "Cover letter saved successfully.",
       });
     } catch (error) {
       setMessage({
         type: "error",
         text:
           error.response?.data?.message ||
-          "Unable to save the cover letter.",
+          "Unable to save cover letter.",
       });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleDelete = async (coverLetter) => {
-    const confirmed = window.confirm(
-      `Delete the cover letter for ${coverLetter.position} at ${coverLetter.company}?`
-    );
+  const handleDeleteLetter = async (
+    letterId
+  ) => {
+    const confirmed =
+      window.confirm(
+        "Delete this cover letter?"
+      );
 
     if (!confirmed) {
       return;
     }
 
     try {
-      const result = await deleteCoverLetter(coverLetter._id);
-
-      setCoverLetters((currentLetters) =>
-        currentLetters.filter(
-          (currentLetter) =>
-            currentLetter._id !== coverLetter._id
-        )
+      await deleteCoverLetter(
+        letterId
       );
 
-      if (selectedLetter?._id === coverLetter._id) {
-        setSelectedLetter(null);
-        setEditableContent("");
-        setFormData(initialFormData);
+      setCoverLetters(
+        (currentLetters) =>
+          currentLetters.filter(
+            (letter) =>
+              letter._id !== letterId
+          )
+      );
+
+      if (
+        selectedCoverLetter?._id ===
+        letterId
+      ) {
+        handleNewLetter();
       }
 
       setMessage({
         type: "success",
-        text: result.message,
+        text:
+          "Cover letter deleted.",
       });
     } catch (error) {
       setMessage({
         type: "error",
         text:
           error.response?.data?.message ||
-          "Unable to delete the cover letter.",
+          "Unable to delete cover letter.",
       });
     }
-  };
-
-  const handleNewLetter = () => {
-    setSelectedLetter(null);
-    setEditableContent("");
-    setFormData(initialFormData);
-    setMessage({
-      type: "",
-      text: "",
-    });
   };
 
   const handlePrint = () => {
     window.print();
   };
 
+  const formattedDate =
+    useMemo(() => {
+      return new Date().toLocaleDateString(
+        "en-CA",
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }
+      );
+    }, []);
+
+  const fullName = profileUser
+    ? [
+        profileUser.firstName,
+        profileUser.lastName,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
+
+  const profile =
+    profileUser?.profile || {};
+
+  const contactLine = [
+    profile.phone,
+    profileUser?.email,
+    [
+      profile.city,
+      profile.province,
+      profile.country,
+    ]
+      .filter(Boolean)
+      .join(", "),
+  ]
+    .filter(Boolean)
+    .join(" • ");
+
+  const letterContent =
+    editableContent ||
+    selectedCoverLetter?.content ||
+    "";
+
+  const letterParagraphs =
+    letterContent
+      .split("\n")
+      .map((line) => line.trim());
+
   if (isLoading) {
     return (
-      <main className="cover-letters-page">
+      <main className="cover-letter-page">
         <section className="profile-loading">
-          <h1>Loading cover letters...</h1>
+          <h1>
+            Loading cover letters...
+          </h1>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="cover-letters-page">
-      <header className="cover-letters-header no-print">
+    <main className="cover-letter-page">
+      <header className="cover-letter-page-header no-print">
         <div>
-          <Link to="/dashboard" className="back-link">
+          <Link
+            to="/dashboard"
+            className="back-link"
+          >
             ← Back to dashboard
           </Link>
 
           <p className="dashboard-label">
-            Application documents
+            Career documents
           </p>
 
-          <h1>Cover Letter Generator</h1>
+          <h1>
+            Cover Letter Builder
+          </h1>
 
           <p>
-            Create a tailored cover-letter draft using your saved
-            profile and job applications.
+            Build a tailored,
+            professional cover letter
+            based on your profile and the
+            job posting.
           </p>
         </div>
 
         <button
           type="button"
-          className="primary-button borderless-button"
+          className="secondary-action-button"
           onClick={handleNewLetter}
         >
           New Cover Letter
@@ -303,240 +489,478 @@ function CoverLetters() {
         </div>
       )}
 
-      <div className="cover-letter-layout">
+      <div className="cover-letter-workspace">
         <aside className="cover-letter-sidebar no-print">
-          <div className="cover-letter-sidebar-heading">
-            <p className="dashboard-label">Saved letters</p>
-            <h2>Your cover letters</h2>
-          </div>
+          <section className="cover-letter-panel">
+            <h2>
+              Generate Letter
+            </h2>
 
-          {coverLetters.length === 0 ? (
-            <div className="cover-letter-empty-list">
-              <p>No saved cover letters yet.</p>
-            </div>
-          ) : (
-            <div className="cover-letter-list">
-              {coverLetters.map((coverLetter) => (
-                <article
-                  key={coverLetter._id}
-                  className={`cover-letter-list-item ${
-                    selectedLetter?._id === coverLetter._id
-                      ? "active"
-                      : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    className="cover-letter-select-button"
-                    onClick={() =>
-                      handleSelectLetter(coverLetter)
-                    }
-                  >
-                    <strong>{coverLetter.position}</strong>
-                    <span>{coverLetter.company}</span>
-                    <small>
-                      {new Date(
-                        coverLetter.updatedAt ||
-                          coverLetter.createdAt
-                      ).toLocaleDateString()}
-                    </small>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="cover-letter-delete-button"
-                    onClick={() => handleDelete(coverLetter)}
-                  >
-                    Delete
-                  </button>
-                </article>
-              ))}
-            </div>
-          )}
-        </aside>
-
-        <section className="cover-letter-workspace">
-          <form
-            className="cover-letter-generator-card no-print"
-            onSubmit={handleGenerate}
-          >
-            <div className="cover-letter-section-heading">
-              <div>
-                <p className="dashboard-label">
-                  Letter details
-                </p>
-
-                <h2>
-                  {selectedLetter
-                    ? "Edit cover letter"
-                    : "Generate a new cover letter"}
-                </h2>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="cover-application">
-                Select a saved application
-              </label>
-
-              <select
-                id="cover-application"
-                name="applicationId"
-                value={formData.applicationId}
-                onChange={handleApplicationSelection}
-              >
-                <option value="">
-                  Enter company and position manually
-                </option>
-
-                {applications.map((application) => (
-                  <option
-                    key={application._id}
-                    value={application._id}
-                  >
-                    {application.position} — {application.company}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-row">
+            <form
+              onSubmit={
+                handleGenerate
+              }
+              className="cover-letter-form"
+            >
               <div className="form-group">
-                <label htmlFor="cover-company">
+                <label>
+                  Saved application
+                </label>
+
+                <select
+                  name="applicationId"
+                  value={
+                    formData.applicationId
+                  }
+                  onChange={
+                    handleApplicationChange
+                  }
+                >
+                  <option value="">
+                    Choose an application
+                  </option>
+
+                  {applications.map(
+                    (application) => (
+                      <option
+                        key={
+                          application._id
+                        }
+                        value={
+                          application._id
+                        }
+                      >
+                        {
+                          application.position
+                        }{" "}
+                        —{" "}
+                        {
+                          application.company
+                        }
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>
                   Company
                 </label>
 
                 <input
                   type="text"
-                  id="cover-company"
                   name="company"
-                  value={formData.company}
-                  onChange={handleChange}
-                  placeholder="Company name"
+                  value={
+                    formData.company
+                  }
+                  onChange={
+                    handleFormChange
+                  }
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="cover-position">
+                <label>
                   Position
                 </label>
 
                 <input
                   type="text"
-                  id="cover-position"
                   name="position"
-                  value={formData.position}
-                  onChange={handleChange}
-                  placeholder="Job position"
+                  value={
+                    formData.position
+                  }
+                  onChange={
+                    handleFormChange
+                  }
                   required
                 />
               </div>
-            </div>
 
-            <div className="form-group">
-              <label htmlFor="hiring-manager">
-                Hiring manager
-              </label>
+              <div className="form-group">
+                <label>
+                  Hiring manager
+                </label>
 
-              <input
-                type="text"
-                id="hiring-manager"
-                name="hiringManager"
-                value={formData.hiringManager}
-                onChange={handleChange}
-                placeholder="Example: Ms. Johnson"
-              />
-            </div>
+                <input
+                  type="text"
+                  name="hiringManager"
+                  value={
+                    formData.hiringManager
+                  }
+                  onChange={
+                    handleFormChange
+                  }
+                  placeholder="Optional"
+                />
+              </div>
 
-            <div className="form-group">
-              <label htmlFor="job-description">
-                Job description
-              </label>
+              <div className="form-group">
+                <label>
+                  Job description
+                </label>
 
-              <textarea
-                id="job-description"
-                name="jobDescription"
-                value={formData.jobDescription}
-                onChange={handleChange}
-                placeholder="Paste the job posting or key requirements here."
-                rows="8"
-                maxLength="10000"
-              />
-            </div>
+                <textarea
+                  name="jobDescription"
+                  value={
+                    formData.jobDescription
+                  }
+                  onChange={
+                    handleFormChange
+                  }
+                  rows="9"
+                  placeholder="Paste the full job posting here..."
+                  required
+                />
+              </div>
 
-            {!selectedLetter && (
+              <div className="form-group">
+                <label>
+                  Emphasize
+                </label>
+
+                <select
+                  name="emphasis"
+                  value={
+                    formData.emphasis
+                  }
+                  onChange={
+                    handleFormChange
+                  }
+                >
+                  <option value="Balanced">
+                    Balanced
+                  </option>
+
+                  <option value="Experience">
+                    Work Experience
+                  </option>
+
+                  <option value="Projects">
+                    Projects
+                  </option>
+
+                  <option value="Education">
+                    Education
+                  </option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>
+                  Additional instructions
+                </label>
+
+                <textarea
+                  name="additionalInstructions"
+                  value={
+                    formData.additionalInstructions
+                  }
+                  onChange={
+                    handleFormChange
+                  }
+                  rows="4"
+                  placeholder="Optional notes about what you want highlighted."
+                />
+              </div>
+
               <button
                 type="submit"
-                className="auth-submit-button cover-letter-generate-button"
-                disabled={isGenerating}
+                className="auth-submit-button"
+                disabled={
+                  isGenerating
+                }
               >
                 {isGenerating
                   ? "Generating..."
                   : "Generate Cover Letter"}
               </button>
+            </form>
+          </section>
+
+          <section className="cover-letter-panel">
+            <div className="saved-letter-heading">
+              <h2>
+                Saved Letters
+              </h2>
+
+              <span>
+                {
+                  coverLetters.length
+                }
+              </span>
+            </div>
+
+            {coverLetters.length ===
+            0 ? (
+              <p className="cover-letter-empty">
+                No saved cover
+                letters yet.
+              </p>
+            ) : (
+              <div className="saved-letter-list">
+                {coverLetters.map(
+                  (letter) => (
+                    <button
+                      type="button"
+                      key={
+                        letter._id
+                      }
+                      className={`saved-letter-card ${
+                        selectedCoverLetter?._id ===
+                        letter._id
+                          ? "active"
+                          : ""
+                      }`}
+                      onClick={() =>
+                        handleSelectLetter(
+                          letter
+                        )
+                      }
+                    >
+                      <strong>
+                        {
+                          letter.position
+                        }
+                      </strong>
+
+                      <span>
+                        {
+                          letter.company
+                        }
+                      </span>
+
+                      <small>
+                        {new Date(
+                          letter.createdAt
+                        ).toLocaleDateString(
+                          "en-CA"
+                        )}
+                      </small>
+                    </button>
+                  )
+                )}
+              </div>
             )}
-          </form>
+          </section>
+        </aside>
 
-          {selectedLetter ? (
-            <section className="cover-letter-editor-card">
-              <div className="cover-letter-editor-toolbar no-print">
-                <div>
-                  <p className="dashboard-label">
-                    Letter preview
-                  </p>
+        <section className="cover-letter-preview-area">
+          <div className="cover-letter-preview-toolbar no-print">
+            <div>
+              <p className="dashboard-label">
+                Document preview
+              </p>
 
-                  <h2>
-                    {selectedLetter.position} at{" "}
-                    {selectedLetter.company}
-                  </h2>
-                </div>
+              <h2>
+                Professional Letter
+              </h2>
+            </div>
 
-                <div className="cover-letter-editor-actions">
+            <div className="cover-letter-preview-actions">
+              {selectedCoverLetter && (
+                <>
                   <button
                     type="button"
                     className="secondary-action-button"
-                    onClick={handlePrint}
+                    onClick={
+                      handleSaveChanges
+                    }
+                    disabled={
+                      isSaving
+                    }
                   >
-                    Print or Save as PDF
+                    {isSaving
+                      ? "Saving..."
+                      : "Save Changes"}
                   </button>
 
                   <button
                     type="button"
-                    className="auth-submit-button cover-letter-save-button"
-                    onClick={handleSaveChanges}
-                    disabled={isSaving}
+                    className="remove-entry-button"
+                    onClick={() =>
+                      handleDeleteLetter(
+                        selectedCoverLetter._id
+                      )
+                    }
                   >
-                    {isSaving ? "Saving..." : "Save Changes"}
+                    Delete
                   </button>
-                </div>
+                </>
+              )}
+
+              <button
+                type="button"
+                className="auth-submit-button cover-letter-print-button"
+                onClick={
+                  handlePrint
+                }
+                disabled={
+                  !letterContent
+                }
+              >
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <article className="cover-letter-paper">
+            {!letterContent ? (
+              <div className="cover-letter-placeholder">
+                <h2>
+                  Your cover letter
+                  will appear here.
+                </h2>
+
+                <p>
+                  Choose an
+                  application, paste the
+                  job description, and
+                  generate a letter.
+                </p>
               </div>
+            ) : (
+              <>
+                <header className="cover-letter-document-header">
+                  <h1>
+                    {fullName}
+                  </h1>
 
-              <div className="cover-letter-print-document">
-                <textarea
-                  className="cover-letter-content-editor"
-                  value={editableContent}
-                  onChange={(event) =>
-                    setEditableContent(event.target.value)
-                  }
-                  aria-label="Cover letter content"
-                />
+                  {profile.professionalTitle && (
+                    <p className="cover-letter-title">
+                      {
+                        profile.professionalTitle
+                      }
+                    </p>
+                  )}
 
-                <div className="cover-letter-print-content">
-                  {editableContent}
+                  {contactLine && (
+                    <p className="cover-letter-contact">
+                      {
+                        contactLine
+                      }
+                    </p>
+                  )}
+
+                  {(profile.linkedinUrl ||
+                    profile.portfolioUrl ||
+                    profile.githubUrl) && (
+                    <div className="cover-letter-links">
+                      {profile.linkedinUrl && (
+                        <a
+                          href={
+                            profile.linkedinUrl
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          LinkedIn
+                        </a>
+                      )}
+
+                      {profile.githubUrl && (
+                        <a
+                          href={
+                            profile.githubUrl
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          GitHub
+                        </a>
+                      )}
+
+                      {profile.portfolioUrl && (
+                        <a
+                          href={
+                            profile.portfolioUrl
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Portfolio
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </header>
+
+                <div className="cover-letter-date">
+                  {formattedDate}
                 </div>
-              </div>
-            </section>
-          ) : (
-            <section className="cover-letter-preview-empty no-print">
-              <h2>Your generated letter will appear here</h2>
 
-              <p>
-                Choose an application or enter job information, then
-                generate your first cover letter.
-              </p>
-            </section>
-          )}
+                <div className="cover-letter-recipient">
+                  {formData.hiringManager && (
+                    <p>
+                      {
+                        formData.hiringManager
+                      }
+                    </p>
+                  )}
+
+                  <p>
+                    {
+                      formData.company
+                    }
+                  </p>
+
+                  <p>
+                    Re:{" "}
+                    {
+                      formData.position
+                    }
+                  </p>
+                </div>
+
+                <div className="cover-letter-edit-section no-print">
+                  <label>
+                    Edit generated
+                    content
+                  </label>
+
+                  <textarea
+                    value={
+                      editableContent
+                    }
+                    onChange={(
+                      event
+                    ) =>
+                      setEditableContent(
+                        event.target
+                          .value
+                      )
+                    }
+                    rows="18"
+                  />
+                </div>
+
+                <div className="cover-letter-rendered-content">
+                  {letterParagraphs.map(
+                    (
+                      paragraph,
+                      index
+                    ) =>
+                      paragraph ? (
+                        <p
+                          key={`paragraph-${index}`}
+                        >
+                          {
+                            paragraph
+                          }
+                        </p>
+                      ) : (
+                        <div
+                          key={`space-${index}`}
+                          className="cover-letter-paragraph-space"
+                        />
+                      )
+                  )}
+                </div>
+              </>
+            )}
+          </article>
         </section>
       </div>
     </main>
