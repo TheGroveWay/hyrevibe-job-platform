@@ -4,11 +4,13 @@
 
 # HyreVibe
 
+## Overview
+
 A full-stack career management application designed to help job seekers organize applications, maintain career profiles and prepare tailored application documents.
 
-**Status:** Hosted functional prototype — testing in progress | **Developer:** [Christann Groves](https://github.com/TheGroveWay)
+**Status:** Hosted functional prototype — testing in progress · **Focus:** Full-stack engineering, REST APIs and career technology
 
-## Product capabilities
+## Core capabilities
 
 | Capability | Implementation |
 | --- | --- |
@@ -105,15 +107,15 @@ server/
 docs/
 ```
 
-## Development checks
+## Testing & quality
 
 From `client/`, run `npm run build` to produce a production bundle and `npm run lint` to check the source. The production build passed with the setup above. The three previously identified lint errors were fixed; the client build and lint checks passed.
 
-These checks did not start the API against MongoDB or exercise application flows end to end. Run `node --test test/*.test.js` from `server/`. GitHub Actions runs frontend build and lint plus backend checks. The database-backed integration test requires `TEST_MONGODB_URI` pointing to an isolated local MongoDB server with no path; it creates and removes a unique test database.
+Separate database-backed CI integration checks passed; live browser acceptance testing remains in progress. Run `node --test test/*.test.js` from `server/`. GitHub Actions runs frontend build and lint plus backend checks. The database-backed integration test requires `TEST_MONGODB_URI` pointing to an isolated local MongoDB server with no path; it creates and removes a unique test database.
 
 ## Roadmap
 
-- Verify database-backed API integration and browser workflows.
+- Extend automated API integration coverage and verify live browser workflows.
 - Validate resume and cover letter workflows end to end.
 - Complete live browser acceptance testing before promoting the hosted demo.
 - Add verified application screenshots and accessibility checks.
@@ -121,7 +123,6 @@ These checks did not start the API against MongoDB or exercise application flows
 ## Demo setup
 
 Set up a dedicated demo-only MongoDB deployment. The seed utility always targets the database named `hyrevibe-demo`; do not point it at a production deployment. Set `DEMO_SEED_CONFIRM=hyrevibe-demo`, `DEMO_PASSWORD` (minimum 12 characters), and `MONGODB_URI` in the server environment, then run `node scripts/seed-demo.js` from `server/`. It creates the fictional user `portfolio.demo@example.invalid` and sample applications. Do not share the credentials of a real account. Configure the running API to use the same demo database.
+---
 
-## Author
-
-**Christann Groves** — Software engineering student and multidisciplinary technology professional, building practical digital solutions across software and business systems.
+**Christann Groves** · Software Engineering Technology student & multidisciplinary technology professional · [Portfolio](https://github.com/TheGroveWay)
