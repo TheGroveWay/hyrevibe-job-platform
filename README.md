@@ -73,7 +73,7 @@ npm ci
 npm run dev
 ```
 
-Visit http://localhost:5173. The API health endpoint is http://localhost:5000/. The current client includes local API URLs; deployment will require configuration updates.
+Visit http://localhost:5173. The API health endpoint is http://localhost:5000/. Set `VITE_API_BASE_URL` in `client/.env` to the deployed API URL including `/api`; the local default is shown in `client/.env.example`.
 
 ## API areas
 
@@ -103,17 +103,20 @@ docs/
 
 ## Development checks
 
-From `client/`, run `npm run build` to produce a production bundle and `npm run lint` to check the source. The production build passed with the setup above. The current source has three lint errors: two `react-hooks/set-state-in-effect` violations and one `no-useless-assignment` violation.
+From `client/`, run `npm run build` to produce a production bundle and `npm run lint` to check the source. The production build passed with the setup above. The three previously identified lint errors were fixed; the client build and lint checks passed.
 
-These checks did not start the API against MongoDB or exercise application flows end to end. Automated backend tests and CI are not yet configured.
+These checks did not start the API against MongoDB or exercise application flows end to end. Run `node --test test/*.test.js` from `server/`. GitHub Actions runs frontend build and lint plus backend checks. The database-backed integration test requires `TEST_MONGODB_URI` pointing to an isolated local MongoDB server with no path; it creates and removes a unique test database.
 
 ## Roadmap
 
-- Configure environment-based API URLs for deployment.
-- Add automated authentication and application API tests.
+- Verify database-backed API integration and browser workflows.
 - Validate resume and cover letter workflows end to end.
-- Introduce continuous integration and a live demo.
+- Publish a live demo after successful integration testing.
 - Add verified application screenshots and accessibility checks.
+
+## Demo setup
+
+Set up a dedicated demo-only MongoDB deployment. The seed utility always targets the database named `hyrevibe-demo`; do not point it at a production deployment. Set `DEMO_SEED_CONFIRM=hyrevibe-demo`, `DEMO_PASSWORD` (minimum 12 characters), and `MONGODB_URI` in the server environment, then run `node scripts/seed-demo.js` from `server/`. It creates the fictional user `portfolio.demo@example.invalid` and sample applications. Do not share the credentials of a real account. Configure the running API to use the same demo database.
 
 ## Author
 
