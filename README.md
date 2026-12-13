@@ -10,6 +10,10 @@ A full-stack career management application designed to help job seekers organize
 
 **Status:** Hosted functional prototype — testing in progress · **Focus:** Full-stack engineering, REST APIs and career technology
 
+## Project background
+
+HyreVibe was originally maintained in my academic project workspace at Centennial College. I subsequently moved it into my personal GitHub repository to consolidate my engineering work and present a cohesive professional portfolio, while continuing to develop and refine the application independently.
+
 ## Core capabilities
 
 | Capability | Implementation |
