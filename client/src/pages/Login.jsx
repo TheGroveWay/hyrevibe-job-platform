@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config/api.js";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -41,7 +42,7 @@ function Login() {
       setIsSubmitting(true);
 
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        `${API_BASE_URL}/auth/login`,
         {
           email: formData.email,
           password: formData.password,
