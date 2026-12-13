@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   createApplication,
   updateApplication,
@@ -20,18 +20,7 @@ function ApplicationForm({
   onApplicationUpdated,
   onCancel,
 }) {
-  const [formData, setFormData] = useState(initialFormData);
-
-  const [message, setMessage] = useState({
-    type: "",
-    text: "",
-  });
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (applicationToEdit) {
-      setFormData({
+  const [formData, setFormData] = useState(() => applicationToEdit ? {
         company: applicationToEdit.company || "",
         position: applicationToEdit.position || "",
         location: applicationToEdit.location || "",
@@ -41,16 +30,14 @@ function ApplicationForm({
           ? applicationToEdit.dateApplied.slice(0, 10)
           : "",
         notes: applicationToEdit.notes || "",
-      });
-    } else {
-      setFormData(initialFormData);
-    }
+      } : initialFormData);
 
-    setMessage({
-      type: "",
-      text: "",
-    });
-  }, [applicationToEdit]);
+  const [message, setMessage] = useState({
+    type: "",
+    text: "",
+  });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;

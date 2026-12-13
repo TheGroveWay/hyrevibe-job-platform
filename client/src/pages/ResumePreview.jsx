@@ -77,15 +77,9 @@ function ResumePreview() {
   ) => {
     const start = formatMonth(startDate);
 
-    let end = "";
-
-    if (current) {
-      end = expectedGraduation
-        ? `Expected ${formatMonth(expectedGraduation)}`
-        : "Present";
-    } else {
-      end = formatMonth(endDate);
-    }
+    const end = current
+      ? (expectedGraduation ? `Expected ${formatMonth(expectedGraduation)}` : "Present")
+      : formatMonth(endDate);
 
     if (start && end) {
       return `${start} – ${end}`;

@@ -1,6 +1,7 @@
+import { API_BASE_URL } from "../config/api.js";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/cover-letters";
+const API_URL = `${API_BASE_URL}/cover-letters`;
 
 const getToken = () =>
   localStorage.getItem("hyrevibeToken") ||

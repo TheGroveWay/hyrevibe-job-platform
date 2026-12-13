@@ -19,31 +19,19 @@ function Applications() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const loadApplications = async () => {
-    try {
-      setIsLoading(true);
-
-      const result = await getApplications();
-
-      setApplications(result.applications);
-      setMessage({
-        type: "",
-        text: "",
-      });
-    } catch (error) {
-      setMessage({
-        type: "error",
-        text:
-          error.response?.data?.message ||
-          "Unable to load applications.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadApplications();
+    let active = true;
+    getApplications().then((result) => {
+      if (active) setApplications(result.applications);
+    }).catch((error) => {
+      if (active) setMessage({
+        type: "error",
+        text: error.response?.data?.message || "Unable to load applications.",
+      });
+    }).finally(() => {
+      if (active) setIsLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
   const handleApplicationCreated = (application) => {
@@ -173,6 +161,7 @@ function Applications() {
 
       {showForm && (
         <ApplicationForm
+          key={applicationToEdit?._id || "new"}
           applicationToEdit={applicationToEdit}
           onApplicationCreated={handleApplicationCreated}
           onApplicationUpdated={handleApplicationUpdated}
