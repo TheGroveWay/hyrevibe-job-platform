@@ -40,7 +40,7 @@ flowchart LR
 
 ## Local setup
 
-Install a Node.js version compatible with the package dependencies, npm, and arrange access to a MongoDB instance.
+Use **Node.js 22.13.0 or later in the 22.x line**, npm, and a reachable MongoDB instance. A clean install of both packages and the client production build were verified on Linux with **Node.js 22.13.0 and npm 11.21.3**.
 
 ```bash
 git clone https://github.com/TheGroveWay/hyrevibe-job-platform.git
@@ -103,7 +103,9 @@ docs/
 
 ## Development checks
 
-The client provides `npm run lint` and `npm run build`. Automated backend tests and CI are not yet configured. Local setup, build and integration checks still need execution.
+From `client/`, run `npm run build` to produce a production bundle and `npm run lint` to check the source. The production build passed with the setup above. The current source has three lint errors: two `react-hooks/set-state-in-effect` violations and one `no-useless-assignment` violation.
+
+These checks did not start the API against MongoDB or exercise application flows end to end. Automated backend tests and CI are not yet configured.
 
 ## Roadmap
 
