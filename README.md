@@ -6,7 +6,7 @@
 
 A full-stack career management application designed to help job seekers organize applications, maintain career profiles and prepare tailored application documents.
 
-**Status:** In development | **Developer:** [Christann Groves](https://github.com/TheGroveWay)
+**Status:** Hosted functional prototype — testing in progress | **Developer:** [Christann Groves](https://github.com/TheGroveWay)
 
 ## Product capabilities
 
@@ -19,7 +19,11 @@ A full-stack career management application designed to help job seekers organize
 | Resume management | Backend endpoints for creating, editing, duplicating and refreshing resumes |
 | Dashboard | Dedicated career management interface |
 
-Capabilities are identified from the source; end-to-end behavior has not yet been independently verified.
+Capabilities are identified from the source. Automated API integration checks cover core registration, login, ownership, application CRUD and document operations. Live browser workflows are still being validated.
+
+## Hosted demo
+
+[Open HyreVibe](https://hyrevibe.onrender.com/) — hosted on Render, with MongoDB Atlas. This is a development prototype; use fictional data only. Free backend instances can sleep and take time to wake.
 
 ## Technology stack
 
@@ -111,7 +115,7 @@ These checks did not start the API against MongoDB or exercise application flows
 
 - Verify database-backed API integration and browser workflows.
 - Validate resume and cover letter workflows end to end.
-- Publish a live demo after successful integration testing.
+- Complete live browser acceptance testing before promoting the hosted demo.
 - Add verified application screenshots and accessibility checks.
 
 ## Demo setup
