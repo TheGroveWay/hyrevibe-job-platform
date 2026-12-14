@@ -8,7 +8,7 @@
 
 A full-stack career management application designed to help job seekers organize applications, maintain career profiles and prepare tailored application documents.
 
-**Status:** Hosted functional prototype — testing in progress · **Focus:** Full-stack engineering, REST APIs and career technology
+**Status:** Hosted functional prototype - testing in progress · **Focus:** Full-stack engineering, REST APIs and career technology
 
 ## Project background
 
